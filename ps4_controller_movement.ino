@@ -3,6 +3,8 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 #include <Wire.h>
+#include <esp_now.h>
+#include <WiFi.h>
 
 // left wheel
 #define IN1 5  // forward
@@ -27,6 +29,25 @@ Adafruit_MPU6050 mpu;
 
 movingAvg r2avg(25);
 movingAvg l2avg(25);
+
+uint8_t broadcastAddress[] = {0x94, 0xB5, 0x55, 0x24, 0xB0, 0x0C};  // 94:B5:55:24:B0:0C
+typedef struct struct_message {
+  float accX;
+  float accY;
+  float accZ;
+  float gyroX;
+  float gyroY;
+  float gyroZ;
+  float temp;
+} struct_message;
+
+struct_message myData;
+esp_now_peer_info_t peerInfo;
+
+void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
+  Serial.print("\r\nLast Packet Send Status:\t");
+  Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
+}
 
 void forwardLeft(int speed) {
   digitalWrite(IN1, HIGH);
@@ -58,22 +79,33 @@ void getMPUvalues() {
 
   Serial.print("Acceleration X: ");
   Serial.print(a.acceleration.x);
+  myData.accX = a.acceleration.x;
+
   Serial.print(", Y: ");
   Serial.print(a.acceleration.y);
+  myData.accY = a.acceleration.y;
+
   Serial.print(", Z: ");
   Serial.print(a.acceleration.z);
+  myData.accZ = a.acceleration.z;
   Serial.println(" m/s^2");
 
   Serial.print("Rotation X: ");
   Serial.print(g.gyro.x);
+  myData.gyroX = g.gyro.x;
+
   Serial.print(", Y: ");
   Serial.print(g.gyro.y);
+  myData.gyroY = g.gyro.y;
+
   Serial.print(", Z: ");
   Serial.print(g.gyro.z);
+  myData.gyroZ = g.gyro.z;
   Serial.println(" rad/s");
 
   Serial.print("Temperature: ");
   Serial.print(temp.temperature);
+  myData.temp = temp.temperature;
   Serial.println(" degC");
 }
 
@@ -95,6 +127,28 @@ void setup() {
   mpu.setAccelerometerRange(MPU6050_RANGE_8_G);
   mpu.setGyroRange(MPU6050_RANGE_500_DEG);
   mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+  
+  // Set device as a Wi-Fi Station
+  WiFi.mode(WIFI_STA);
+  
+  if (esp_now_init() != ESP_OK) {
+    Serial.println("Error initializing ESP-NOW");
+    return;
+  }
+
+  // Register peer
+  esp_now_register_send_cb(OnDataSent);
+  
+  // Add peer
+  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+  peerInfo.channel = 0;  
+  peerInfo.encrypt = false;
+
+  if (esp_now_add_peer(&peerInfo) != ESP_OK){
+    Serial.println("Failed to add peer");
+    return;
+  }
+
 }
 
 void loop() {
@@ -127,6 +181,16 @@ void loop() {
       Serial.printf(">oR2:%d\n", R2value);
       Serial.printf(">oR2avg:%d\n", currentR2avg);
     }
-  } 
+  }
+
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *) &myData, sizeof(myData));
+  
+  if (result == ESP_OK) {
+    Serial.println("Sent with success");
+  }
+  else {
+    Serial.println("Error sending the data");
+  }
+
 }
 
