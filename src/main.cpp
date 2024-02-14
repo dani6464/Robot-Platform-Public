@@ -16,6 +16,8 @@
 #define IN4 2   // backward
 #define ENB 23
 
+#define sensor 12 // distance sensor 
+
 #define controllerMAC "88:E9:FE:84:E6:E4"
 
 int R2value;
@@ -281,6 +283,10 @@ void runRobot(void * pvParameters) {
 }
 
 void loop() {
-
+  // distance calculation
+  float volts = analogRead(sensor) * 0.0008056640625; // value from sensor * (3.3/4096)
+  int distance_cm = 29.988 * pow( volts, -1.173);
+  delay(200); // read data every 2 seconds
+  Serial.println(distance_cm)
 }
 
