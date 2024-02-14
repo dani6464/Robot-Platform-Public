@@ -1,4 +1,4 @@
-#include <PS4Controller.h>
+#include <PS4Controller.h>      // https://github.com/aed3/PS4-esp32
 #include <movingAvg.h>          // https://github.com/JChristensen/movingAvg
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
@@ -90,7 +90,6 @@ void getMPUvalues() {
 }
 
 
-
 // Movement functions
 void forwardLeft(int speed) {
   digitalWrite(IN1, HIGH);
@@ -116,7 +115,46 @@ void reverseRight(int speed) {
   analogWrite(ENB, speed);
 }
 
+void nudgeForward() {
+  forwardLeft(0.8 * 150);
+  forwardRight(150);
+  delay(500);
+  reverseLeft(0.8 * 100);
+  reverseRight(100);
+  delay(750);
+  forwardLeft(0.8 * 150);
+  forwardRight(150);
+  delay(500);
+  reverseLeft(0.8 * 100);
+  reverseRight(100);
+  delay(750);
+  forwardLeft(0.8 * 150);
+  forwardRight(150);
+  delay(500);
+  reverseLeft(0.8 * 100);
+  reverseRight(100);
+  delay(750);
+}
 
+/** **/
+void tokyoDriftClockwise(int spinDuration) {
+  unsigned long startTime = millis();
+  while (millis() - startTime < spinDuration) {
+    forwardRight(250);
+    reverseLeft(200);
+  } 
+}
+
+void tokyoDriftCounterClockwise(int spinDuration) {
+  unsigned long startTime = millis();
+  while (millis() - startTime < spinDuration) {
+    forwardLeft(200);
+    reverseRight(250);
+  } 
+}
+
+
+// setup and loop
 void setup() {
   Serial.begin(115200);
   PS4.begin(controllerMAC);
@@ -202,7 +240,7 @@ void runRobot(void * pvParameters) {
         if (PS4.L2()) {
           L2value = PS4.L2Value();
           currentL2avg = l2avg.reading(L2value);
-          moveLeftWheel(currentL2avg);
+          moveLeftWheel(0.8 * currentL2avg);
           Serial.printf(">L2:%d\n", L2value);
           Serial.printf(">L2avg:%d\n", currentL2avg);
         } else {
@@ -224,6 +262,18 @@ void runRobot(void * pvParameters) {
           Serial.printf(">oR2:%d\n", R2value);
           Serial.printf(">oR2avg:%d\n", currentR2avg);
         }
+      }
+
+      if(PS4.Cross()) {
+        nudgeForward();
+      }
+
+      if(PS4.Circle()) {
+        tokyoDriftClockwise(5000);
+      }
+
+      if(PS4.Square()) {
+        tokyoDriftCounterClockwise(5000);
       }
     }
 }

@@ -1,0 +1,6 @@
+slave mac = 94:B5:55:24:B0:0C
+master mac = 94:B5:55:20:FA:80
+
+acceleartion.x, acceleration.y, accelaration.z
+gyro.x, gyro.y, gyro.z
+temperature
