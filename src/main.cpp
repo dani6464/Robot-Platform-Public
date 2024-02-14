@@ -6,6 +6,9 @@
 #include <esp_now.h>
 #include <WiFi.h>
 
+/**
+ *  defining the pin numbers for controlling the left and right wheels of a robot. */
+
 // left wheel
 #define IN1 5 // forward
 #define IN2 4 // backward
@@ -26,12 +29,19 @@ int currentL2avg;
 int currentR2avg;
 float distanceCM;
 unsigned long startTime;
+/**
+ * Functions pointer declaration for moving the left and right wheels.
+ *
+ * @param int The value to be passed to the function for moving the left/right wheel.
+ */
 void (*moveLeftWheel)(int);
 void (*moveRightWheel)(int);
+
 void sendData(void *pvParameters);
 void runRobot(void *pvParameters);
 
-Adafruit_MPU6050 mpu;
+
+Adafruit_MPU6050 mpu; 
 
 movingAvg r2avg(25);
 movingAvg l2avg(25);
@@ -55,14 +65,28 @@ typedef struct struct_message
 struct_message myData;
 esp_now_peer_info_t peerInfo;
 
+/**
+ * @brief Callback function, called when data is sent using ESP-NOW.
+ *
+ * @param mac_addr The MAC address of the recipient device.
+ * @param status The status of the data send operation.
+ *               Possible values are ESP_NOW_SEND_SUCCESS and ESP_NOW_SEND_FAIL.
+ */
 void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
 {
 	Serial.print("\r\nLast Packet Send Status:\t");
 	Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
 }
 
-/* Sensors */
-
+/**
+ * @brief Retrieves the MPU sensor values and stores them in the myData structure.
+ * 
+ * This function reads the accelerometer, gyroscope, and temperature values from the MPU sensor
+ * and stores them in the myData structure. The accelerometer values are stored in the accX, accY, and accZ variables,
+ * the gyroscope values are stored in the gyroX, gyroY, and gyroZ variables, and the temperature value is stored in the temp variable.
+ * 
+ * @note This function assumes that the MPU sensor has been initialized and is ready to be read.
+ */
 void getMPUvalues()
 {
 	sensors_event_t a, g, temp;
@@ -109,8 +133,11 @@ float getProximitySensorValues()
 	return distance_cm;
 }
 
-/* Movement and animations */
 
+/** 
+ * Basic Movement functions are  decleated below 
+ * @param speed 
+*/
 void forwardLeft(int speed)
 {
 	digitalWrite(IN1, HIGH);
@@ -214,70 +241,83 @@ void spinCounterClockwise()
 	}
 }
 
-/*
- * Setup and Loop
- * Notice loop is empty because we run it in a task
+/**
+ * @brief Initializes the setup for the robot platform.
+ * 
+ * This function sets up the serial communication, PS4 controller, motor controller pins,
+ * moving average instance, MPU ranges and bandwidth, Wi-Fi mode, ESP-NOW protocol,
+ * and creates tasks for running the robot and sending data.
  */
 void setup()
 {
-	Serial.begin(115200);
-	PS4.begin(controllerMAC);
+  Serial.begin(115200); // initializes serial communication at a baud rate of 115200
+  PS4.begin(controllerMAC); // starts the ps4 controller
 
-	pinMode(IN1, OUTPUT);
-	pinMode(IN2, OUTPUT);
-	pinMode(ENA, OUTPUT);
+  // Set the pin modes for the motor controller pins
+  //left wheel 
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  // right wheel 
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
 
-	pinMode(IN3, OUTPUT);
-	pinMode(IN4, OUTPUT);
-	pinMode(ENB, OUTPUT);
+  // initialize the moving average instance declared at the top
+  l2avg.begin();
+  r2avg.begin();
 
-	l2avg.begin();
-	r2avg.begin();
-
-	mpu.setAccelerometerRange(MPU6050_RANGE_2_G);
-	mpu.setGyroRange(MPU6050_RANGE_250_DEG);
-	mpu.setFilterBandwidth(MPU6050_BAND_44_HZ);
+  // Set the MPU ranges and bandwidth
+  mpu.setAccelerometerRange(MPU6050_RANGE_2_G);
+  mpu.setGyroRange(MPU6050_RANGE_250_DEG);
+  mpu.setFilterBandwidth(MPU6050_BAND_44_HZ);
 
 	// Set device as a Wi-Fi Station
 	WiFi.mode(WIFI_STA);
 
-	if (esp_now_init() != ESP_OK)
-	{
-		Serial.println("Error initializing ESP-NOW");
-		return;
-	}
+  // initlaize esp now protocol and print to console initliaztation error if fails 
+  if (esp_now_init() != ESP_OK)
+  {
+    Serial.println("Error initializing ESP-NOW");
+    return;
+  }
 
-	// Register peer
-	esp_now_register_send_cb(OnDataSent);
+  // Register the "OnDataSent" function that will be called when the data is sent
+  esp_now_register_send_cb(OnDataSent);
 
-	// Add peer
-	memcpy(peerInfo.peer_addr, broadcastAddress, 6);
-	peerInfo.channel = 0;
-	peerInfo.encrypt = false;
+  // Copy the broadcast address to the peer address
+  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
 
-	if (esp_now_add_peer(&peerInfo) != ESP_OK)
-	{
-		Serial.println("Failed to add peer");
-		return;
-	}
+  // Set the peer's channel to 0 and turn off encryption
+  peerInfo.channel = 0;
+  peerInfo.encrypt = false;
 
-	xTaskCreatePinnedToCore(
-		runRobot,  /* Function to implement the task */
-		"RunLoop", /* Name of the task */
-		10000,	   /* Stack size in words */
-		NULL,	   /* Task input parameter */
-		0,		   /* Priority of the task */
-		&RunLoop,  /* Task handle. */
-		0);		   /* Core where the task should run */
+  // Add the peer
+  if (esp_now_add_peer(&peerInfo) != ESP_OK)
+  {
+    Serial.println("Failed to add peer");
+    return;
+  }
 
-	xTaskCreatePinnedToCore(
-		sendData,	/* Function to implement the task */
-		"SendData", /* Name of the task */
-		10000,		/* Stack size in words */
-		NULL,		/* Task input parameter */
-		3,			/* Priority of the task */
-		&SendData,	/* Task handle. */
-		1);			/* Core where the task should run */
+  // Create the runRobot task and pin it to core 0
+  xTaskCreatePinnedToCore(
+      runRobot,  /* Function to implement the task */
+      "RunLoop", /* Name of the task */
+      10000,     /* Stack size in words */
+      NULL,      /* Task input parameter */
+      0,         /* Priority of the task */
+      &RunLoop,  /* Task handle. */
+      0);        /* Core where the task should run */
+
+  // Create the sendData task and pin it to core 1
+  xTaskCreatePinnedToCore(
+      sendData,   /* Function to implement the task */
+      "SendData", /* Name of the task */
+      10000,      /* Stack size in words */
+      NULL,       /* Task input parameter */
+      3,          /* Priority of the task */
+      &SendData,  /* Task handle. */
+      1);         /* Core where the task should run */
 }
 
 void sendData(void *pvParameters)
