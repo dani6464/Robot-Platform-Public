@@ -36,7 +36,7 @@ TaskHandle_t RunLoop;
 TaskHandle_t SendData;
 
 // WiFi broadcast
-uint8_t broadcastAddress[] = {0x94, 0xB5, 0x55, 0x24, 0xB0, 0x0C};  // 94:B5:55:24:B0:0C
+uint8_t broadcastAddress[] = {0x94, 0xB5, 0x55, 0x24, 0xB0, 0x0C};  //  94:B5:55:24:B0:0C
 typedef struct struct_message {
   float accX;
   float accY;
