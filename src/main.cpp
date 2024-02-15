@@ -6,14 +6,11 @@
 #include <esp_now.h>
 #include <WiFi.h>
 
-/**
- *  defining the pin numbers for controlling the left and right wheels of a robot. */
-
+/*  Vairables Declerations and definition. */
 // left wheel
 #define IN1 5 // forward
 #define IN2 4 // backward
 #define ENA 19
-
 // right wheel
 #define IN3 18 // forward
 #define IN4 2  // backward
@@ -21,8 +18,9 @@
 
 #define sensor 12 // distance sensor
 
-#define controllerMAC "88:E9:FE:84:E6:E4"
+#define controllerMAC "88:E9:FE:84:E6:E4" // controller mac address
 
+// variables to be used in the moving avg instances
 int R2value;
 int L2value;
 int currentL2avg;
@@ -36,16 +34,19 @@ unsigned long startTime;
  */
 void (*moveLeftWheel)(int);
 void (*moveRightWheel)(int);
-
 void sendData(void *pvParameters);
 void runRobot(void *pvParameters);
 
+Adafruit_MPU6050 mpu; // Create an instance of the MPU models 6050
 
-Adafruit_MPU6050 mpu; 
-
+// Create instances of moving avg , averaging the most recent 25 values at a time
 movingAvg r2avg(25);
 movingAvg l2avg(25);
 
+/**
+ * TaskHandle_t is a data type used to represent a handle to a task in FreeRTOS.
+ * Create instances of the data type to run the loop and send the data
+ */
 TaskHandle_t RunLoop;
 TaskHandle_t SendData;
 
@@ -61,12 +62,11 @@ typedef struct struct_message
 	float gyroZ;
 	float temp;
 } struct_message;
-
 struct_message myData;
 esp_now_peer_info_t peerInfo;
 
 /**
- * @brief Callback function, called when data is sent using ESP-NOW.
+ * Callback function, called when data is sent using ESP-NOW.
  *
  * @param mac_addr The MAC address of the recipient device.
  * @param status The status of the data send operation.
@@ -79,12 +79,7 @@ void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
 }
 
 /**
- * @brief Retrieves the MPU sensor values and stores them in the myData structure.
- * 
- * This function reads the accelerometer, gyroscope, and temperature values from the MPU sensor
- * and stores them in the myData structure. The accelerometer values are stored in the accX, accY, and accZ variables,
- * the gyroscope values are stored in the gyroX, gyroY, and gyroZ variables, and the temperature value is stored in the temp variable.
- * 
+ * Retrieves the MPU sensor values and stores them in the myData structure.
  * @note This function assumes that the MPU sensor has been initialized and is ready to be read.
  */
 void getMPUvalues()
@@ -243,22 +238,22 @@ void spinCounterClockwise()
 
 /**
  * @brief Initializes the setup for the robot platform.
- * 
+ *
  * This function sets up the serial communication, PS4 controller, motor controller pins,
  * moving average instance, MPU ranges and bandwidth, Wi-Fi mode, ESP-NOW protocol,
  * and creates tasks for running the robot and sending data.
  */
 void setup()
 {
-  Serial.begin(115200); // initializes serial communication at a baud rate of 115200
+  Serial.begin(115200);     // initializes serial communication at a baud rate of 115200
   PS4.begin(controllerMAC); // starts the ps4 controller
 
   // Set the pin modes for the motor controller pins
-  //left wheel 
+  // left wheel
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
   pinMode(ENA, OUTPUT);
-  // right wheel 
+  // right wheel
   pinMode(IN3, OUTPUT);
   pinMode(IN4, OUTPUT);
   pinMode(ENB, OUTPUT);
@@ -275,7 +270,7 @@ void setup()
 	// Set device as a Wi-Fi Station
 	WiFi.mode(WIFI_STA);
 
-  // initlaize esp now protocol and print to console initliaztation error if fails 
+  // initlaize esp now protocol and print to console initliaztation error if fails
   if (esp_now_init() != ESP_OK)
   {
     Serial.println("Error initializing ESP-NOW");
@@ -320,6 +315,12 @@ void setup()
       1);         /* Core where the task should run */
 }
 
+/**
+ * This function runs on a separate task and sends data using ESP-NOW protocol.
+ * It retrieves MPU values and sends them to the specified broadcast address of the peer .
+ *
+ * @param pvParameters Pointer to task parameters (not used in this function).
+ */
 void sendData(void *pvParameters)
 {
 	for (;;)
@@ -338,14 +339,25 @@ void sendData(void *pvParameters)
 	}
 }
 
+/**
+ * This function continuously checks for PS4 controller input and performs corresponding actions.
+ * It determines the movement of the left and right wheels based on the controller's analog triggers.
+ * It also handles additional animations
+ *
+ * The core flow of the functions is
+ * Read value from controller -> Update the moving avg instance -> Call the functions with the new avg
+ *
+ * @param pvParameters Pointer to the parameters passed to the function (not used in this case).
+ */
 void runRobot(void *pvParameters)
 {
-	for (;;)
-	{
-		if (PS4.isConnected())
-		{
-			moveLeftWheel = PS4.L1() ? reverseLeft : forwardLeft;
-			moveRightWheel = PS4.R1() ? reverseRight : forwardRight;
+  for (;;)
+  {
+    if (PS4.isConnected())
+    {
+      // Define which of the functions are to be sent to the move left/right wheel functions
+      moveLeftWheel = PS4.L1() ? reverseLeft : forwardLeft;
+      moveRightWheel = PS4.R1() ? reverseRight : forwardRight;
 
 			if (PS4.L2())
 			{
