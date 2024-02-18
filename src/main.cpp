@@ -24,6 +24,8 @@ int R2value;
 int L2value;
 int currentL2avg;
 int currentR2avg;
+float distanceCM;
+unsigned long startTime;
 void (*moveLeftWheel)(int);
 void (*moveRightWheel)(int);
 void sendData(void *pvParameters);
@@ -145,21 +147,21 @@ Params:
 */
 void nudgeForward(int iterations, int animationDuration)
 {
-	unsigned long startTime = millis();
 	int movementDuration = animationDuration / 2;
 	for (int i = 0; i < iterations; i++)
-	{
+	{	
+		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
-			forwardLeft(0.8 * 200);
-			forwardRight(200);
-			delay(500);
+			forwardLeft(200);
+			forwardRight(160);
 		}
+		delay(500);
+		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
-			reverseLeft(0.8 * 200);
-			reverseRight(200);
-			delay(750);
+			reverseLeft(200);
+			reverseRight(160);
 		}
 	}
 }
@@ -170,20 +172,21 @@ void nudgeForward(int iterations, int animationDuration)
  */
 void spinClockwise()
 {
-	while (true)
+	while (PS4.isConnected())
 	{
-		forwardRight(250);
-		reverseLeft(200);
-		if (!PS4.isConnected() || PS4.Circle())
+		forwardRight(200);
+		reverseLeft(250);
+		if (PS4.Circle())
 			break;
+		delay(100);
 	}
 
 	unsigned long startTime = millis();
 	int brakeDuration = 700;
 	while (millis() - startTime < brakeDuration)
 	{
-		reverseRight(250);
-		forwardLeft(200);
+		reverseRight(200);
+		forwardLeft(250);
 	}
 }
 
@@ -193,20 +196,21 @@ void spinClockwise()
  **/
 void spinCounterClockwise()
 {
-	while (true)
+	while (PS4.isConnected())
 	{
-		forwardLeft(200);
-		reverseRight(250);
-		if (!PS4.isConnected() || PS4.Square())
+		forwardLeft(250);
+		reverseRight(200);
+		if (PS4.Square())
 			break;
+		delay(100);
 	}
 
 	unsigned long startTime = millis();
 	int brakeDuration = 700;
 	while (millis() - startTime < brakeDuration)
 	{
-		forwardRight(250);
-		reverseLeft(200);
+		forwardRight(200);
+		reverseLeft(250);
 	}
 }
 
@@ -296,7 +300,6 @@ void sendData(void *pvParameters)
 
 void runRobot(void *pvParameters)
 {
-	float distanceCM;
 	for (;;)
 	{
 		if (PS4.isConnected())
@@ -337,7 +340,7 @@ void runRobot(void *pvParameters)
 			}
 			if (PS4.Cross())
 			{
-				nudgeForward(2, 1000);
+				nudgeForward(2, 750);
 			}
 
 			if (PS4.Circle())
@@ -350,7 +353,7 @@ void runRobot(void *pvParameters)
 				spinCounterClockwise();
 			}
 		}
-		distanceCM = getProximitySensorValues();
+		// distanceCM = getProximitySensorValues();
 	}
 }
 
