@@ -6,11 +6,11 @@
 #include <esp_now.h>
 #include <WiFi.h>
 
+/*  Vairables Declerations and definition. */
 // left wheel
 #define IN1 5 // forward
 #define IN2 4 // backward
 #define ENA 19
-
 // right wheel
 #define IN3 18 // forward
 #define IN4 2  // backward
@@ -18,21 +18,34 @@
 
 #define sensor 12 // distance sensor
 
-#define controllerMAC "88:E9:FE:84:E6:E4"
+#define controllerMAC "88:E9:FE:84:E6:E4" // controller mac address
 
+// variables to be used in the moving avg instances
 int R2value;
 int L2value;
 int currentL2avg;
 int currentR2avg;
+float distanceCM;
+unsigned long startTime;
+
+/**
+ * Functions pointer declaration for moving the left and right wheels.
+ *
+ * @param int The value to be passed to the function for moving the left/right wheel.
+ */
 void (*moveLeftWheel)(int);
 void (*moveRightWheel)(int);
+
 void sendData(void *pvParameters);
 void runRobot(void *pvParameters);
 
-Adafruit_MPU6050 mpu;
+Adafruit_MPU6050 mpu; // Create an instance of the MPU models 6050
 
-movingAvg r2avg(25);
-movingAvg l2avg(25);
+// Create instances of moving avg , averaging the most recent 25 values at a time
+#define speedRunningAvgWindowSize 25
+movingAvg r2avg(speedRunningAvgWindowSize);
+movingAvg l2avg(speedRunningAvgWindowSize);
+
 
 TaskHandle_t RunLoop;
 TaskHandle_t SendData;
@@ -49,18 +62,26 @@ typedef struct struct_message
 	float gyroZ;
 	float temp;
 } struct_message;
-
 struct_message myData;
 esp_now_peer_info_t peerInfo;
 
+/**
+ * Callback function, called when data is sent using ESP-NOW.
+ *
+ * @param mac_addr The MAC address of the recipient device.
+ * @param status The status of the data send operation.
+ *               Possible values are ESP_NOW_SEND_SUCCESS and ESP_NOW_SEND_FAIL.
+ */
 void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
 {
 	Serial.print("\r\nLast Packet Send Status:\t");
 	Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
 }
 
-/* Sensors */
-
+/**
+ * Retrieves the MPU sensor values and stores them in the myData structure.
+ * @note This function assumes that the MPU sensor has been initialized and is ready to be read.
+ */
 void getMPUvalues()
 {
 	sensors_event_t a, g, temp;
@@ -107,8 +128,11 @@ float getProximitySensorValues()
 	return distance_cm;
 }
 
-/* Movement and animations */
 
+/** 
+ * Basic Movement functions are  decleated below 
+ * @param speed 
+*/
 void forwardLeft(int speed)
 {
 	digitalWrite(IN1, HIGH);
@@ -145,21 +169,21 @@ Params:
 */
 void nudgeForward(int iterations, int animationDuration)
 {
-	unsigned long startTime = millis();
 	int movementDuration = animationDuration / 2;
 	for (int i = 0; i < iterations; i++)
-	{
+	{	
+		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
-			forwardLeft(0.8 * 200);
-			forwardRight(200);
-			delay(500);
+			forwardLeft(200);
+			forwardRight(160);
 		}
+		delay(500);
+		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
-			reverseLeft(0.8 * 200);
-			reverseRight(200);
-			delay(750);
+			reverseLeft(200);
+			reverseRight(160);
 		}
 	}
 }
@@ -170,20 +194,21 @@ void nudgeForward(int iterations, int animationDuration)
  */
 void spinClockwise()
 {
-	while (true)
+	while (PS4.isConnected())
 	{
-		forwardRight(250);
-		reverseLeft(200);
-		if (!PS4.isConnected() || PS4.Circle())
+		forwardRight(200);
+		reverseLeft(250);
+		if (PS4.Circle())
 			break;
+		delay(100);
 	}
 
 	unsigned long startTime = millis();
 	int brakeDuration = 700;
 	while (millis() - startTime < brakeDuration)
 	{
-		reverseRight(250);
-		forwardLeft(200);
+		reverseRight(200);
+		forwardLeft(250);
 	}
 }
 
@@ -193,89 +218,109 @@ void spinClockwise()
  **/
 void spinCounterClockwise()
 {
-	while (true)
+	while (PS4.isConnected())
 	{
-		forwardLeft(200);
-		reverseRight(250);
-		if (!PS4.isConnected() || PS4.Square())
+		forwardLeft(250);
+		reverseRight(200);
+		if (PS4.Square())
 			break;
+		delay(100);
 	}
 
 	unsigned long startTime = millis();
 	int brakeDuration = 700;
 	while (millis() - startTime < brakeDuration)
 	{
-		forwardRight(250);
-		reverseLeft(200);
+		forwardRight(200);
+		reverseLeft(250);
 	}
 }
 
-/*
- * Setup and Loop
- * Notice loop is empty because we run it in a task
+/**
+ * @brief Initializes the setup for the robot platform.
+ *
+ * This function sets up the serial communication, PS4 controller, motor controller pins,
+ * moving average instance, MPU ranges and bandwidth, Wi-Fi mode, ESP-NOW protocol,
+ * and creates tasks for running the robot and sending data.
  */
 void setup()
 {
-	Serial.begin(115200);
-	PS4.begin(controllerMAC);
+  Serial.begin(115200);     // initializes serial communication at a baud rate of 115200
+  PS4.begin(controllerMAC); 
 
-	pinMode(IN1, OUTPUT);
-	pinMode(IN2, OUTPUT);
-	pinMode(ENA, OUTPUT);
+  // Set the pin modes for the motor controller pins
+  // left wheel
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  // right wheel
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
 
-	pinMode(IN3, OUTPUT);
-	pinMode(IN4, OUTPUT);
-	pinMode(ENB, OUTPUT);
+  // initialize the moving average instance declared at the top
+  l2avg.begin();
+  r2avg.begin();
 
-	l2avg.begin();
-	r2avg.begin();
-
-	mpu.setAccelerometerRange(MPU6050_RANGE_2_G);
-	mpu.setGyroRange(MPU6050_RANGE_250_DEG);
-	mpu.setFilterBandwidth(MPU6050_BAND_44_HZ);
+  // Set the MPU ranges and bandwidth
+  mpu.setAccelerometerRange(MPU6050_RANGE_2_G);
+  mpu.setGyroRange(MPU6050_RANGE_250_DEG);
+  mpu.setFilterBandwidth(MPU6050_BAND_44_HZ);
 
 	// Set device as a Wi-Fi Station
 	WiFi.mode(WIFI_STA);
 
-	if (esp_now_init() != ESP_OK)
-	{
-		Serial.println("Error initializing ESP-NOW");
-		return;
-	}
+  // initlaize esp now protocol and print to console initliaztation error if fails
+  if (esp_now_init() != ESP_OK)
+  {
+    Serial.println("Error initializing ESP-NOW");
+    return;
+  }
 
-	// Register peer
-	esp_now_register_send_cb(OnDataSent);
+  // Register the "OnDataSent" function that will be called when the data is sent
+  esp_now_register_send_cb(OnDataSent);
 
-	// Add peer
-	memcpy(peerInfo.peer_addr, broadcastAddress, 6);
-	peerInfo.channel = 0;
-	peerInfo.encrypt = false;
+  // Copy the broadcast address to the peer address
+  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
 
-	if (esp_now_add_peer(&peerInfo) != ESP_OK)
-	{
-		Serial.println("Failed to add peer");
-		return;
-	}
+  // Set the peer's channel to 0 and turn off encryption
+  peerInfo.channel = 0;
+  peerInfo.encrypt = false;
 
-	xTaskCreatePinnedToCore(
-		runRobot,  /* Function to implement the task */
-		"RunLoop", /* Name of the task */
-		10000,	   /* Stack size in words */
-		NULL,	   /* Task input parameter */
-		0,		   /* Priority of the task */
-		&RunLoop,  /* Task handle. */
-		0);		   /* Core where the task should run */
+  // Add the peer
+  if (esp_now_add_peer(&peerInfo) != ESP_OK)
+  {
+    Serial.println("Failed to add peer");
+    return;
+  }
 
-	xTaskCreatePinnedToCore(
-		sendData,	/* Function to implement the task */
-		"SendData", /* Name of the task */
-		10000,		/* Stack size in words */
-		NULL,		/* Task input parameter */
-		3,			/* Priority of the task */
-		&SendData,	/* Task handle. */
-		1);			/* Core where the task should run */
+  // Create the runRobot task and pin it to core 0
+  xTaskCreatePinnedToCore(
+      runRobot,  // Function to implement the task 
+      "RunLoop", // Name of the task 
+      10000,     // Stack size in words 
+      NULL,      // Task input parameter 
+      0,         // Priority of the task 
+      &RunLoop,  // Task handle. 
+      0);        // Core where the task should run 
+
+  // Create the sendData task and pin it to core 1
+  xTaskCreatePinnedToCore(
+      sendData,   // Function to implement the task 
+      "SendData", // Name of the task 
+      10000,      // Stack size in words 
+      NULL,       // Task input parameter 
+      3,          // Priority of the task 
+      &SendData,  // Task handle. 
+      1);         // Core where the task should run 
 }
 
+/**
+ * This function runs on a separate task and sends data using ESP-NOW protocol.
+ * It retrieves MPU values and sends them to the specified broadcast address of the peer .
+ *
+ * @param pvParameters Pointer to task parameters (not used in this function).
+ */
 void sendData(void *pvParameters)
 {
 	for (;;)
@@ -294,15 +339,25 @@ void sendData(void *pvParameters)
 	}
 }
 
+/**
+ * This function continuously checks for PS4 controller input and performs corresponding actions.
+ * It determines the movement of the left and right wheels based on the controller's analog triggers.
+ * It also handles additional animations
+ *
+ * The core flow of the functions is
+ * Read value from controller -> Update the moving avg instance -> Call the functions with the new avg
+ *
+ * @param pvParameters Pointer to the parameters passed to the function (not used in this case).
+ */
 void runRobot(void *pvParameters)
 {
-	float distanceCM;
-	for (;;)
-	{
-		if (PS4.isConnected())
-		{
-			moveLeftWheel = PS4.L1() ? reverseLeft : forwardLeft;
-			moveRightWheel = PS4.R1() ? reverseRight : forwardRight;
+  for (;;)
+  {
+    if (PS4.isConnected())
+    {
+      // Define which of the functions are to be sent to the move left/right wheel functions
+      moveLeftWheel = PS4.L1() ? reverseLeft : forwardLeft;
+      moveRightWheel = PS4.R1() ? reverseRight : forwardRight;
 
 			if (PS4.L2())
 			{
@@ -337,7 +392,7 @@ void runRobot(void *pvParameters)
 			}
 			if (PS4.Cross())
 			{
-				nudgeForward(2, 1000);
+				nudgeForward(2, 750);
 			}
 
 			if (PS4.Circle())
@@ -350,7 +405,7 @@ void runRobot(void *pvParameters)
 				spinCounterClockwise();
 			}
 		}
-		distanceCM = getProximitySensorValues();
+		// distanceCM = getProximitySensorValues();
 	}
 }
 
