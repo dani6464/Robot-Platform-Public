@@ -27,6 +27,7 @@ int currentL2avg;
 int currentR2avg;
 float distanceCM;
 unsigned long startTime;
+
 /**
  * Functions pointer declaration for moving the left and right wheels.
  *
@@ -34,19 +35,18 @@ unsigned long startTime;
  */
 void (*moveLeftWheel)(int);
 void (*moveRightWheel)(int);
+
 void sendData(void *pvParameters);
 void runRobot(void *pvParameters);
 
 Adafruit_MPU6050 mpu; // Create an instance of the MPU models 6050
 
 // Create instances of moving avg , averaging the most recent 25 values at a time
-movingAvg r2avg(25);
-movingAvg l2avg(25);
+#define speedRunningAvgWindowSize 25
+movingAvg r2avg(speedRunningAvgWindowSize);
+movingAvg l2avg(speedRunningAvgWindowSize);
 
-/**
- * TaskHandle_t is a data type used to represent a handle to a task in FreeRTOS.
- * Create instances of the data type to run the loop and send the data
- */
+
 TaskHandle_t RunLoop;
 TaskHandle_t SendData;
 
@@ -246,7 +246,7 @@ void spinCounterClockwise()
 void setup()
 {
   Serial.begin(115200);     // initializes serial communication at a baud rate of 115200
-  PS4.begin(controllerMAC); // starts the ps4 controller
+  PS4.begin(controllerMAC); 
 
   // Set the pin modes for the motor controller pins
   // left wheel
@@ -296,23 +296,23 @@ void setup()
 
   // Create the runRobot task and pin it to core 0
   xTaskCreatePinnedToCore(
-      runRobot,  /* Function to implement the task */
-      "RunLoop", /* Name of the task */
-      10000,     /* Stack size in words */
-      NULL,      /* Task input parameter */
-      0,         /* Priority of the task */
-      &RunLoop,  /* Task handle. */
-      0);        /* Core where the task should run */
+      runRobot,  // Function to implement the task 
+      "RunLoop", // Name of the task 
+      10000,     // Stack size in words 
+      NULL,      // Task input parameter 
+      0,         // Priority of the task 
+      &RunLoop,  // Task handle. 
+      0);        // Core where the task should run 
 
   // Create the sendData task and pin it to core 1
   xTaskCreatePinnedToCore(
-      sendData,   /* Function to implement the task */
-      "SendData", /* Name of the task */
-      10000,      /* Stack size in words */
-      NULL,       /* Task input parameter */
-      3,          /* Priority of the task */
-      &SendData,  /* Task handle. */
-      1);         /* Core where the task should run */
+      sendData,   // Function to implement the task 
+      "SendData", // Name of the task 
+      10000,      // Stack size in words 
+      NULL,       // Task input parameter 
+      3,          // Priority of the task 
+      &SendData,  // Task handle. 
+      1);         // Core where the task should run 
 }
 
 /**
