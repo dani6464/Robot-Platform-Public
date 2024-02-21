@@ -16,6 +16,8 @@
 #define IN4 2  // backward
 #define ENB 23
 
+#define speedRunningAvgWindowSize 25 // to be used in moving avg instances 
+
 #define sensor 12 // distance sensor
 
 #define controllerMAC "88:E9:FE:84:E6:E4" // controller mac address
@@ -42,7 +44,7 @@ void runRobot(void *pvParameters);
 Adafruit_MPU6050 mpu; // Create an instance of the MPU models 6050
 
 // Create instances of moving avg , averaging the most recent 25 values at a time
-#define speedRunningAvgWindowSize 25
+
 movingAvg r2avg(speedRunningAvgWindowSize);
 movingAvg l2avg(speedRunningAvgWindowSize);
 
@@ -130,7 +132,7 @@ float getProximitySensorValues()
 
 
 /** 
- * Basic Movement functions are  decleated below 
+ * Basic Movement functions are decleated below 
  * @param speed 
 */
 void forwardLeft(int speed)
