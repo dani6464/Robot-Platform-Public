@@ -16,7 +16,7 @@
 #define IN4 2  // backward
 #define ENB 23
 
-#define speedRunningAvgWindowSize 25 // to be used in moving avg instances 
+#define speedRunningAvgWindowSize 25
 
 #define sensor 12 // distance sensor
 
@@ -37,18 +37,19 @@ unsigned long startTime;
  */
 void (*moveLeftWheel)(int);
 void (*moveRightWheel)(int);
-
 void sendData(void *pvParameters);
 void runRobot(void *pvParameters);
 
 Adafruit_MPU6050 mpu; // Create an instance of the MPU models 6050
 
 // Create instances of moving avg , averaging the most recent 25 values at a time
-
 movingAvg r2avg(speedRunningAvgWindowSize);
 movingAvg l2avg(speedRunningAvgWindowSize);
 
-
+/**
+ * TaskHandle_t is a data type used to represent a handle to a task in FreeRTOS.
+ * Create instances of the data type to run the loop and send the data
+ */
 TaskHandle_t RunLoop;
 TaskHandle_t SendData;
 
@@ -178,14 +179,14 @@ void nudgeForward(int iterations, int animationDuration)
 		while (millis() - startTime < movementDuration)
 		{
 			forwardLeft(200);
-			forwardRight(160);
+			forwardRight(200);
 		}
 		delay(500);
 		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
-			reverseLeft(200);
-			reverseRight(160);
+			reverseLeft(250);
+			reverseRight(250);
 		}
 	}
 }
@@ -195,21 +196,22 @@ void nudgeForward(int iterations, int animationDuration)
  * It will then immediatly stop.
  */
 void spinClockwise()
-{
+{	
+	delay(100);
 	while (PS4.isConnected())
 	{
-		forwardRight(200);
+		forwardRight(250);
 		reverseLeft(250);
+		delay(100);
 		if (PS4.Circle())
 			break;
-		delay(100);
 	}
 
 	unsigned long startTime = millis();
-	int brakeDuration = 700;
+	int brakeDuration = 50;
 	while (millis() - startTime < brakeDuration)
 	{
-		reverseRight(200);
+		reverseRight(250);
 		forwardLeft(250);
 	}
 }
@@ -219,21 +221,22 @@ void spinClockwise()
  * It will then immediatly stop.
  **/
 void spinCounterClockwise()
-{
+{	
+	delay(100);
 	while (PS4.isConnected())
 	{
 		forwardLeft(250);
-		reverseRight(200);
+		reverseRight(250);
+		delay(100);
 		if (PS4.Square())
 			break;
-		delay(100);
 	}
 
 	unsigned long startTime = millis();
-	int brakeDuration = 700;
+	int brakeDuration = 50;
 	while (millis() - startTime < brakeDuration)
 	{
-		forwardRight(200);
+		forwardRight(250);
 		reverseLeft(250);
 	}
 }
@@ -248,7 +251,7 @@ void spinCounterClockwise()
 void setup()
 {
   Serial.begin(115200);     // initializes serial communication at a baud rate of 115200
-  PS4.begin(controllerMAC); 
+  PS4.begin(controllerMAC);
 
   // Set the pin modes for the motor controller pins
   // left wheel
@@ -298,23 +301,23 @@ void setup()
 
   // Create the runRobot task and pin it to core 0
   xTaskCreatePinnedToCore(
-      runRobot,  // Function to implement the task 
-      "RunLoop", // Name of the task 
-      10000,     // Stack size in words 
-      NULL,      // Task input parameter 
-      0,         // Priority of the task 
-      &RunLoop,  // Task handle. 
-      0);        // Core where the task should run 
+      runRobot,  /* Function to implement the task */
+      "RunLoop", /* Name of the task */
+      10000,     /* Stack size in words */
+      NULL,      /* Task input parameter */
+      0,         /* Priority of the task */
+      &RunLoop,  /* Task handle. */
+      0);        /* Core where the task should run */
 
   // Create the sendData task and pin it to core 1
   xTaskCreatePinnedToCore(
-      sendData,   // Function to implement the task 
-      "SendData", // Name of the task 
-      10000,      // Stack size in words 
-      NULL,       // Task input parameter 
-      3,          // Priority of the task 
-      &SendData,  // Task handle. 
-      1);         // Core where the task should run 
+      sendData,   /* Function to implement the task */
+      "SendData", /* Name of the task */
+      10000,      /* Stack size in words */
+      NULL,       /* Task input parameter */
+      3,          /* Priority of the task */
+      &SendData,  /* Task handle. */
+      1);         /* Core where the task should run */
 }
 
 /**
@@ -365,7 +368,7 @@ void runRobot(void *pvParameters)
 			{
 				L2value = PS4.L2Value();
 				currentL2avg = l2avg.reading(L2value);
-				moveLeftWheel(0.8 * currentL2avg);
+				moveLeftWheel(currentL2avg);
 				Serial.printf(">L2:%d\n", L2value);
 				Serial.printf(">L2avg:%d\n", currentL2avg);
 			}
@@ -394,7 +397,7 @@ void runRobot(void *pvParameters)
 			}
 			if (PS4.Cross())
 			{
-				nudgeForward(2, 750);
+				nudgeForward(2, 2000);
 			}
 
 			if (PS4.Circle())
