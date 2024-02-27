@@ -301,23 +301,23 @@ void setup()
 
   // Create the runRobot task and pin it to core 0
   xTaskCreatePinnedToCore(
-      runRobot,  /* Function to implement the task */
-      "RunLoop", /* Name of the task */
-      10000,     /* Stack size in words */
-      NULL,      /* Task input parameter */
-      0,         /* Priority of the task */
-      &RunLoop,  /* Task handle. */
-      0);        /* Core where the task should run */
+      runRobot,  // Function to implement the task
+      "RunLoop", // Name of the task
+      10000,     // Stack size in words
+      NULL,      // Task input parameter
+      0,         // Priority of the task
+      &RunLoop,  // Task handle
+      0);        // Core where the task should run
 
   // Create the sendData task and pin it to core 1
   xTaskCreatePinnedToCore(
-      sendData,   /* Function to implement the task */
-      "SendData", /* Name of the task */
-      10000,      /* Stack size in words */
-      NULL,       /* Task input parameter */
-      3,          /* Priority of the task */
-      &SendData,  /* Task handle. */
-      1);         /* Core where the task should run */
+      sendData,  
+      "SendData",
+      10000,     
+      NULL,      
+      3,         
+      &SendData, 
+      1);        
 }
 
 /**
