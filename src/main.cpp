@@ -174,7 +174,7 @@ void nudgeForward(int iterations, int animationDuration)
 {
 	int movementDuration = animationDuration / 2;
 	for (int i = 0; i < iterations; i++)
-	{	
+	{
 		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
@@ -196,8 +196,8 @@ void nudgeForward(int iterations, int animationDuration)
  * It will then immediatly stop.
  */
 void spinClockwise()
-{	
-	delay(100);
+{
+	delay(100);  // Button press buffer
 	while (PS4.isConnected())
 	{
 		forwardRight(250);
@@ -221,8 +221,8 @@ void spinClockwise()
  * It will then immediatly stop.
  **/
 void spinCounterClockwise()
-{	
-	delay(100);
+{
+	delay(100);  // Button press buffer
 	while (PS4.isConnected())
 	{
 		forwardLeft(250);
