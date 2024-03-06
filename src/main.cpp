@@ -225,6 +225,17 @@ void spinCounterClockwise() {
 }
 
 /**
+ * This function uses a while loop to delay the function,
+ * for the duration provided by the user.
+ * @param duration Delay duration in millis (1000 millis == 1 second)
+*/
+void nonBlockingDelay(int duration) {
+  unsigned long startTime = millis();
+  while (millis() - startTime < duration)
+    ;
+}
+
+/**
  * @brief Initializes the setup for the robot platform.
  *
  * This function sets up the serial communication, PS4 controller, motor
@@ -380,9 +391,3 @@ void runRobot(void *pvParameters) {
 }
 
 void loop() {}
-
-void nonBlockingDelay(int duration) {
-  unsigned long startTime = millis();
-  while (millis() - startTime < duration)
-    ;
-}
