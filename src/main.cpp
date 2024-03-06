@@ -46,10 +46,7 @@ Adafruit_MPU6050 mpu; // Create an instance of the MPU models 6050
 movingAvg r2avg(speedRunningAvgWindowSize);
 movingAvg l2avg(speedRunningAvgWindowSize);
 
-/**
- * TaskHandle_t is a data type used to represent a handle to a task in FreeRTOS.
- * Create instances of the data type to run the loop and send the data
- */
+
 TaskHandle_t RunLoop;
 TaskHandle_t SendData;
 
@@ -126,7 +123,7 @@ float getProximitySensorValues()
 {
 	float volts = analogRead(sensor) * 0.0008056640625; // value from sensor * (3.3/4096)
 	int distance_cm = 29.988 * pow(volts, -1.173);
-	delay(2000);
+	nonBlockingDelay(2000);
 	Serial.println(distance_cm);
 	return distance_cm;
 }
@@ -181,7 +178,7 @@ void nudgeForward(int iterations, int animationDuration)
 			forwardLeft(200);
 			forwardRight(200);
 		}
-		delay(500);
+		nonBlockingDelay(500);
 		startTime = millis();
 		while (millis() - startTime < movementDuration)
 		{
@@ -197,12 +194,12 @@ void nudgeForward(int iterations, int animationDuration)
  */
 void spinClockwise()
 {
-	delay(100);  // Button press buffer
+	nonBlockingDelay(100);  // Button press buffer
 	while (PS4.isConnected())
 	{
 		forwardRight(250);
 		reverseLeft(250);
-		delay(100);
+		nonBlockingDelay(100);
 		if (PS4.Circle())
 			break;
 	}
@@ -222,12 +219,12 @@ void spinClockwise()
  **/
 void spinCounterClockwise()
 {
-	delay(100);  // Button press buffer
+	nonBlockingDelay(100);  // Button press buffer
 	while (PS4.isConnected())
 	{
 		forwardLeft(250);
 		reverseRight(250);
-		delay(100);
+		nonBlockingDelay(100);
 		if (PS4.Square())
 			break;
 	}
@@ -340,7 +337,7 @@ void sendData(void *pvParameters)
 		{
 			Serial.println("Error sending the data");
 		}
-		delay(100);
+		nonBlockingDelay(100);
 	}
 }
 
@@ -416,4 +413,10 @@ void runRobot(void *pvParameters)
 
 void loop()
 {
+}
+
+
+void nonBlockingDelay(int duration) {
+	unsigned long startTime = millis();
+	while (millis() - startTime < duration); 
 }
