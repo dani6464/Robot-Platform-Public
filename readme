@@ -1,0 +1,8 @@
+Please use LVVM formatting.
+In VSCode:
+1. Go to Settings (Gear icon).
+2. In the search field type "C_Cpp.clang_format_fallbackStyle".
+3. If it doesn't already appear there, type LVVM.
+4. To format: right click -> Format Document.
+
+Make sure you do it before committing, this will be checked in reviews.
