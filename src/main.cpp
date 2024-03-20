@@ -17,16 +17,16 @@
 #define speedRunningAvgWindowSize 25
 #define controllerMAC "88:E9:FE:84:E6:E4"
 
+bool isPressedCross;
+bool isPressedSquare;
+bool isPressedTriangle;
+bool isPressedCircle;
+
 // variables to be used in the moving avg instances
 int R2value;
 int L2value;
 int currentL2avg;
 int currentR2avg;
-float distanceCM;
-boolean isPressedCross;
-boolean isPressedSquare;
-boolean isPressedTriangle;
-boolean isPressedCircle;
 movingAvg r2avg(speedRunningAvgWindowSize);
 movingAvg l2avg(speedRunningAvgWindowSize);
 
@@ -189,7 +189,7 @@ void loop() {
             Serial.printf(">oL2:%d\n", L2value);
             Serial.printf(">oL2avg:%d\n", currentL2avg);
         }
-
+        
         if(PS4.R2()) {
             R2value = PS4.R2Value();
             currentR2avg = r2avg.reading(R2value);
