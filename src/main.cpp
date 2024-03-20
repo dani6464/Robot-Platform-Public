@@ -104,7 +104,10 @@ void spinClockwise() {
         forwardLeft(250);
         reverseRight(250);
         nonBlockingDelay(100);
-        if(PS4.Cross()) break;
+        if(PS4.Circle() && !isPressedCircle) {
+            isPressedCircle = true;
+            break;
+        } else isPressedCircle = false;
     }
 
     unsigned long startTime = millis();
@@ -125,7 +128,10 @@ void spinCounterClockwise() {
         forwardRight(250);
         reverseLeft(250);
         nonBlockingDelay(100);
-        if(PS4.Square()) break;
+        if(PS4.Square() && !isPressedSquare) {
+            isPressedSquare = true;
+            break;
+        } else isPressedSquare = false;
     }
 
     unsigned long startTime = millis();
