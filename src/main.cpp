@@ -177,23 +177,13 @@ void loop() {
         moveLeftWheel = PS4.R1() ? reverseLeft : forwardLeft;
         moveRightWheel = PS4.L1() ? reverseRight : forwardRight;
         
-        if(PS4.L2()) {
-            L2value = PS4.L2Value();
-            currentL2avg = l2avg.reading(L2value);
-            moveRightWheel(currentL2avg);
-        } else {
-            currentL2avg = l2avg.reading(0);
-            moveRightWheel(currentL2avg);
-        }
-        
-        if(PS4.R2()) {
-            R2value = PS4.R2Value();
-            currentR2avg = r2avg.reading(R2value);
-            moveLeftWheel(currentR2avg);
-        } else {
-            currentR2avg = r2avg.reading(0);
-            moveLeftWheel(currentR2avg);
-        }
+        L2value = PS4.L2() ? PS4.L2Value() : 0;
+        currentL2avg = l2avg.reading(L2value);
+        moveRightWheel(currentL2avg);
+
+        R2value = PS4.R2() ? PS4.R2Value() : 0;
+        currentR2avg = r2avg.reading(R2value);
+        moveLeftWheel(currentR2avg);
         
         if(PS4.Cross() && !isPressedCross) {
             isPressedCross = true;
