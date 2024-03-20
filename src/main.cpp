@@ -176,31 +176,23 @@ void loop() {
     if(PS4.isConnected()) {
         moveLeftWheel = PS4.R1() ? reverseLeft : forwardLeft;
         moveRightWheel = PS4.L1() ? reverseRight : forwardRight;
-
+        
         if(PS4.L2()) {
             L2value = PS4.L2Value();
             currentL2avg = l2avg.reading(L2value);
             moveRightWheel(currentL2avg);
-            Serial.printf(">L2:%d\n", L2value);
-            Serial.printf(">L2avg:%d\n", currentL2avg);
         } else {
             currentL2avg = l2avg.reading(0);
             moveRightWheel(currentL2avg);
-            Serial.printf(">oL2:%d\n", L2value);
-            Serial.printf(">oL2avg:%d\n", currentL2avg);
         }
         
         if(PS4.R2()) {
             R2value = PS4.R2Value();
             currentR2avg = r2avg.reading(R2value);
             moveLeftWheel(currentR2avg);
-            Serial.printf(">R2:%d\n", R2value);
-            Serial.printf(">R2avg:%d\n", currentR2avg);
         } else {
             currentR2avg = r2avg.reading(0);
             moveLeftWheel(currentR2avg);
-            Serial.printf(">oR2:%d\n", R2value);
-            Serial.printf(">oR2avg:%d\n", currentR2avg);
         }
         
         if(PS4.Cross() && !isPressedCross) {
