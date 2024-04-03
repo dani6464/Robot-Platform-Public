@@ -15,7 +15,7 @@
 #define ENB 23
 
 #define speedRunningAvgWindowSize 25
-#define controllerMAC "88:E9:FE:84:E6:E4"
+#define controllerMAC "48:51:C5:DC:A6:5D"
 
 bool isPressedCross;
 bool isPressedSquare;
@@ -104,10 +104,8 @@ void spinClockwise() {
         forwardLeft(250);
         reverseRight(250);
         nonBlockingDelay(100);
-        if(PS4.Circle() && !isPressedCircle) {
-            isPressedCircle = true;
+        if(PS4.Circle()) {
             break;
-        } else isPressedCircle = false;
     }
 
     unsigned long startTime = millis();
@@ -116,6 +114,7 @@ void spinClockwise() {
         forwardRight(250);
         reverseLeft(250);
     }
+}
 }
 
 /**
@@ -128,10 +127,9 @@ void spinCounterClockwise() {
         forwardRight(250);
         reverseLeft(250);
         nonBlockingDelay(100);
-        if(PS4.Square() && !isPressedSquare) {
-            isPressedSquare = true;
+        if(PS4.Square()) {
             break;
-        } else isPressedSquare = false;
+        }
     }
 
     unsigned long startTime = millis();
@@ -166,6 +164,11 @@ void setup() {
     // initialize the moving average instance declared at the top
     l2avg.begin();
     r2avg.begin();
+
+    isPressedCross = false;
+    isPressedSquare = false;
+    isPressedTriangle = false;
+    isPressedCircle = false;
 }
 
 /**
@@ -185,23 +188,28 @@ void loop() {
         
         L2value = PS4.L2() ? PS4.L2Value() : 0;
         currentL2avg = l2avg.reading(L2value);
+        Serial.println("currentL2avg = " + currentL2avg);
         moveRightWheel(currentL2avg);
 
         R2value = PS4.R2() ? PS4.R2Value() : 0;
         currentR2avg = r2avg.reading(R2value);
+        Serial.println("currentR2avg = " + currentR2avg);
         moveLeftWheel(currentR2avg);
         
         if(PS4.Cross() && !isPressedCross) {
+            Serial.println("isPressCross = " + isPressedCross);
             isPressedCross = true;
             nudgeForward(2, 2000);
         } else isPressedCross = false;
 
         if(PS4.Circle() && !isPressedCircle) {
+            Serial.println("isPressCircle = " + isPressedCircle);
             isPressedCircle = true;
             spinClockwise();
         } else isPressedCircle = false;
 
         if(PS4.Square() && !isPressedSquare) {
+            Serial.println("isPressSquare = " + isPressedSquare);
             isPressedSquare = true;
             spinCounterClockwise();
         } else isPressedSquare = false;
