@@ -17,11 +17,6 @@
 #define speedRunningAvgWindowSize 25
 #define controllerMAC "48:51:C5:DC:A6:5D"
 
-bool isPressedCross;
-bool isPressedSquare;
-bool isPressedTriangle;
-bool isPressedCircle;
-
 // variables to be used in the moving avg instances
 int R2value;
 int L2value;
@@ -71,6 +66,18 @@ void reverseRight(int speed) {
     analogWrite(ENB, speed);
 }
 
+void brakeLeft() {
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, LOW);
+}
+
+void brakeRight() {
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENB, LOW);
+}
+
 /*
 A nudge animation.
 Params:
@@ -100,21 +107,23 @@ void nudgeForward(int iterations, int animationDuration) {
  */
 void spinClockwise() {
     nonBlockingDelay(100);  // Button press buffer
+    
     while(PS4.isConnected()) {
         forwardLeft(250);
         reverseRight(250);
         nonBlockingDelay(100);
         if(PS4.Circle()) {
             break;
+        }
     }
 
     unsigned long startTime = millis();
     int brakeDuration = 50;
     while(millis() - startTime < brakeDuration) {
-        forwardRight(250);
-        reverseLeft(250);
+        brakeLeft();
+        brakeRight();
     }
-}
+    nonBlockingDelay(100);
 }
 
 /**
@@ -123,6 +132,7 @@ void spinClockwise() {
  **/
 void spinCounterClockwise() {
     nonBlockingDelay(100);  // Button press buffer
+    
     while(PS4.isConnected()) {
         forwardRight(250);
         reverseLeft(250);
@@ -135,9 +145,10 @@ void spinCounterClockwise() {
     unsigned long startTime = millis();
     int brakeDuration = 50;
     while(millis() - startTime < brakeDuration) {
-        reverseRight(250);
-        forwardLeft(250);
+        brakeLeft();
+        brakeRight();
     }
+    nonBlockingDelay(100);
 }
 
 /**
@@ -147,8 +158,7 @@ void spinCounterClockwise() {
  * controller pins, moving average instance.
  */
 void setup() {
-    Serial.begin(
-        115200);  // initializes serial communication at a baud rate of 115200
+    Serial.begin(115200);  // initializes serial communication at a baud rate of 115200
     PS4.begin(controllerMAC);
 
     // Set the pin modes for the motor controller pins
@@ -164,11 +174,6 @@ void setup() {
     // initialize the moving average instance declared at the top
     l2avg.begin();
     r2avg.begin();
-
-    isPressedCross = false;
-    isPressedSquare = false;
-    isPressedTriangle = false;
-    isPressedCircle = false;
 }
 
 /**
@@ -187,31 +192,25 @@ void loop() {
         moveRightWheel = PS4.L1() ? reverseRight : forwardRight;
         
         L2value = PS4.L2() ? PS4.L2Value() : 0;
+        Serial.println(L2value);
         currentL2avg = l2avg.reading(L2value);
-        Serial.println("currentL2avg = " + currentL2avg);
         moveRightWheel(currentL2avg);
 
         R2value = PS4.R2() ? PS4.R2Value() : 0;
+        Serial.println(R2value);
         currentR2avg = r2avg.reading(R2value);
-        Serial.println("currentR2avg = " + currentR2avg);
         moveLeftWheel(currentR2avg);
         
-        if(PS4.Cross() && !isPressedCross) {
-            Serial.println("isPressCross = " + isPressedCross);
-            isPressedCross = true;
+        if(PS4.Cross()) {
             nudgeForward(2, 2000);
-        } else isPressedCross = false;
+        }
 
-        if(PS4.Circle() && !isPressedCircle) {
-            Serial.println("isPressCircle = " + isPressedCircle);
-            isPressedCircle = true;
+        if(PS4.Circle()) {
             spinClockwise();
-        } else isPressedCircle = false;
+        }
 
-        if(PS4.Square() && !isPressedSquare) {
-            Serial.println("isPressSquare = " + isPressedSquare);
-            isPressedSquare = true;
+        if(PS4.Square()) {
             spinCounterClockwise();
-        } else isPressedSquare = false;
+        }
     }
 }
