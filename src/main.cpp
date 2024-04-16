@@ -86,20 +86,55 @@ Params:
 */
 void nudgeForward(int iterations, int animationDuration) {
     int movementDuration = animationDuration / 2;
-    for(int i = 0; i < iterations; i++) {
-        unsigned long startTime = millis();
-        while(millis() - startTime < movementDuration) {
+    int thirdDuration = movementDuration / 3;
+    unsigned long startTime;
+    unsigned long currentTime;
+
+    for (int i = 0; i < iterations; i++) {
+        startTime = millis();
+        currentTime = startTime;
+
+        while (millis() - startTime < thirdDuration) {
             forwardLeft(200);
             forwardRight(200);
         }
-        nonBlockingDelay(500);
-        startTime = millis();
-        while(millis() - startTime < movementDuration) {
-            reverseLeft(250);
-            reverseRight(250);
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            forwardLeft(120);
+            forwardRight(120);
         }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            forwardLeft(60);
+            forwardRight(60);
+        }
+
+        nonBlockingDelay(500);
+
+        startTime = millis();
+        while (millis() - startTime < thirdDuration) {
+            reverseLeft(200);
+            reverseRight(200);
+        }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            reverseLeft(120);
+            reverseRight(120);
+        }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            reverseLeft(60);
+            reverseRight(60);
+        }
+
+        nonBlockingDelay(500);
     }
 }
+
 
 /*
  * The robot will spin clockwise until circle is pressed again.
