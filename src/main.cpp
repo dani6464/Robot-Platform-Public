@@ -40,7 +40,7 @@ void nonBlockingDelay(int duration) {
         ;
 }
 
-/* Basic Movement functions are decleared below */
+/* Basic Movement functions are declared below */
 
 void forwardLeft(int speed) {
     digitalWrite(IN1, HIGH);
@@ -78,55 +78,63 @@ void brakeRight() {
     analogWrite(ENB, LOW);
 }
 
-void moveForward(int speed) {
-    forwardLeft(speed);
-    forwardRight(speed);
-}
-
-void moveReverse(int speed) {
-    reverseLeft(speed);
-    reverseRight(speed);
-}
-
-
-/*
-This is a helper function for nudgeAnimation.
-It moves forward/backward in a profile of three thirds,
-each in its own speed.
-Params:
-- thirdDuration: Time of third of movement, in millis
-- speeds[]: array of speeds
-- *movementFunc: pointer for a movement function. Either moveForward or moveReverse
-*/
-void thirdsVaryingSpeedMovement(int thirdDuration, int speeds[], void (*movementFunc)(int)) {
-    unsigned long startTime = millis();
-    for (int speedIndex = 0; speedIndex < 3; speedIndex++) {
-        while (millis() - startTime < thirdDuration) {
-            movementFunc(speeds[speedIndex]);
-        }
-        startTime += thirdDuration;
-    }
-}
-
 /*
 A nudge animation.
 Params:
 - (int) iterations: number of animation iterations.
 - (int) animationDuration: time for each iteration
 */
-void nudgeAnimation(int iterations, int animationDuration) {
+void nudgeForward(int iterations, int animationDuration) {
     int movementDuration = animationDuration / 2;
     int thirdDuration = movementDuration / 3;
-    int forwardSpeeds[3] = {200, 120, 60};
-    int reverseSpeeds[3] = {200, 120, 60};
+    unsigned long startTime;
+    unsigned long currentTime;
 
     for (int i = 0; i < iterations; i++) {
-        thirdsVaryingSpeedMovement(thirdDuration, forwardSpeeds, moveForward);
+        startTime = millis();
+        currentTime = startTime;
+
+        while (millis() - startTime < thirdDuration) {
+            forwardLeft(200);
+            forwardRight(200);
+        }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            forwardLeft(120);
+            forwardRight(120);
+        }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            forwardLeft(60);
+            forwardRight(60);
+        }
+
         nonBlockingDelay(500);
-        thirdsVaryingSpeedMovement(thirdDuration, reverseSpeeds, moveReverse);
+
+        startTime = millis();
+        while (millis() - startTime < thirdDuration) {
+            reverseLeft(200);
+            reverseRight(200);
+        }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            reverseLeft(120);
+            reverseRight(120);
+        }
+        startTime += thirdDuration;
+
+        while (millis() - startTime < thirdDuration) {
+            reverseLeft(60);
+            reverseRight(60);
+        }
+
         nonBlockingDelay(500);
     }
 }
+
 
 /*
  * The robot will spin clockwise until circle is pressed again.
@@ -229,7 +237,7 @@ void loop() {
         moveLeftWheel(currentR2avg);
         
         if(PS4.Cross()) {
-            nudgeAnimation(2, 2000);
+            nudgeForward(2, 2000);
         }
 
         if(PS4.Circle()) {
