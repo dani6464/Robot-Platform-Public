@@ -144,8 +144,8 @@ void spinClockwise() {
     nonBlockingDelay(100);  // Button press buffer
     
     while(PS4.isConnected()) {
-        forwardLeft(250);
-        reverseRight(250);
+        forwardLeft(120);
+        reverseRight(120);
         nonBlockingDelay(100);
         if(PS4.Circle()) {
             break;
@@ -169,8 +169,8 @@ void spinCounterClockwise() {
     nonBlockingDelay(100);  // Button press buffer
     
     while(PS4.isConnected()) {
-        forwardRight(250);
-        reverseLeft(250);
+        forwardRight(120);
+        reverseLeft(120);
         nonBlockingDelay(100);
         if(PS4.Square()) {
             break;
@@ -227,13 +227,11 @@ void loop() {
         moveRightWheel = PS4.L1() ? reverseRight : forwardRight;
         
         L2value = PS4.L2() ? PS4.L2Value() : 0;
-        // Serial.println("L2 Value: " + L2value );
         currentL2avg = l2avg.reading(L2value);
 		Serial.println(currentL2avg);
         moveRightWheel(currentL2avg );
 
         R2value = PS4.R2() ? PS4.R2Value() : 0;
-        // Serial.println("R2 Value: " +R2value);
         currentR2avg = r2avg.reading(R2value);
         moveLeftWheel(currentR2avg );
         
