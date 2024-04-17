@@ -6,16 +6,16 @@
 
 /*  Vairables Declerations and definition. */
 // left wheel
-#define IN1 5  // forward
-#define IN2 4  // backward
+#define IN1 2  // forward 18
+#define IN2 18  // backward 2 
 #define ENA 19
 // right wheel
-#define IN3 18  // forward
-#define IN4 2   // backward
+#define IN3 4  // forward
+#define IN4 5   // backward
 #define ENB 23
 
 #define speedRunningAvgWindowSize 25
-#define controllerMAC "48:51:C5:DC:A6:5D"
+#define controllerMAC "6C:B1:33:99:C6:CF"
 
 // variables to be used in the moving avg instances
 int R2value;
@@ -42,37 +42,37 @@ void nonBlockingDelay(int duration) {
 
 /* Basic Movement functions are declared below */
 
-void forwardLeft(int speed) {
-    digitalWrite(IN1, HIGH);
-    digitalWrite(IN2, LOW);
-    analogWrite(ENA, speed);
-}
-
 void forwardRight(int speed) {
-    digitalWrite(IN3, HIGH);
-    digitalWrite(IN4, LOW);
-    analogWrite(ENB, speed);
-}
-
-void reverseLeft(int speed) {
-    digitalWrite(IN1, LOW);
+  	digitalWrite(IN1, LOW);
     digitalWrite(IN2, HIGH);
     analogWrite(ENA, speed);
 }
 
-void reverseRight(int speed) {
+void forwardLeft(int speed) {
     digitalWrite(IN3, LOW);
     digitalWrite(IN4, HIGH);
     analogWrite(ENB, speed);
 }
 
-void brakeLeft() {
+void reverseRight(int speed) {
+	digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, speed);
+}
+
+void reverseLeft(int speed) {
+	digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENB, speed);
+}
+
+void brakeRight() {
     digitalWrite(IN1, LOW);
     digitalWrite(IN2, LOW);
     analogWrite(ENA, LOW);
 }
 
-void brakeRight() {
+void brakeLeft() {
     digitalWrite(IN3, LOW);
     digitalWrite(IN4, LOW);
     analogWrite(ENB, LOW);
@@ -227,14 +227,15 @@ void loop() {
         moveRightWheel = PS4.L1() ? reverseRight : forwardRight;
         
         L2value = PS4.L2() ? PS4.L2Value() : 0;
-        Serial.println(L2value);
+        // Serial.println("L2 Value: " + L2value );
         currentL2avg = l2avg.reading(L2value);
-        moveRightWheel(currentL2avg);
+		Serial.println(currentL2avg);
+        moveRightWheel(currentL2avg );
 
         R2value = PS4.R2() ? PS4.R2Value() : 0;
-        Serial.println(R2value);
+        // Serial.println("R2 Value: " +R2value);
         currentR2avg = r2avg.reading(R2value);
-        moveLeftWheel(currentR2avg);
+        moveLeftWheel(currentR2avg );
         
         if(PS4.Cross()) {
             nudgeForward(2, 2000);
