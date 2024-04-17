@@ -95,40 +95,40 @@ void nudgeForward(int iterations, int animationDuration) {
         currentTime = startTime;
 
         while (millis() - startTime < thirdDuration) {
-            forwardLeft(200);
-            forwardRight(200);
+            forwardLeft(130);
+            forwardRight(130);
         }
         startTime += thirdDuration;
 
         while (millis() - startTime < thirdDuration) {
-            forwardLeft(120);
-            forwardRight(120);
+            forwardLeft(70);
+            forwardRight(70);
         }
         startTime += thirdDuration;
 
         while (millis() - startTime < thirdDuration) {
-            forwardLeft(60);
-            forwardRight(60);
+            forwardLeft(30);
+            forwardRight(30);
         }
 
         nonBlockingDelay(500);
 
         startTime = millis();
         while (millis() - startTime < thirdDuration) {
-            reverseLeft(200);
-            reverseRight(200);
+            reverseLeft(130);
+            reverseRight(130);
         }
         startTime += thirdDuration;
 
         while (millis() - startTime < thirdDuration) {
-            reverseLeft(120);
-            reverseRight(120);
+            reverseLeft(70);
+            reverseRight(70);
         }
         startTime += thirdDuration;
 
         while (millis() - startTime < thirdDuration) {
-            reverseLeft(60);
-            reverseRight(60);
+            reverseLeft(30);
+            reverseRight(30);
         }
 
         nonBlockingDelay(500);
