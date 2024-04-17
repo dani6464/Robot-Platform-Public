@@ -5,13 +5,13 @@
 #include <movingAvg.h>  // https://github.com/JChristensen/movingAvg
 
 /*  Vairables Declerations and definition. */
-// left wheel
-#define IN1 2  // forward 18
-#define IN2 18  // backward 2 
+// Right wheel
+#define IN1 2  // backward
+#define IN2 18 // forward 
 #define ENA 19
-// right wheel
-#define IN3 4  // forward
-#define IN4 5   // backward
+// Left wheel
+#define IN3 4  // backward
+#define IN4 5  // forward
 #define ENB 23
 
 #define speedRunningAvgWindowSize 25
