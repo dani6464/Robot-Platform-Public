@@ -1,6 +1,6 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
-#include <PS4Controller.h>  // https://github.com/aed3/PS4-esp32
+// #include <PS4Controller.h>  // https://github.com/aed3/PS4-esp32
 #include <Wire.h>
 #include <movingAvg.h>  // https://github.com/JChristensen/movingAvg
 
