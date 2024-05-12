@@ -8,4 +8,4 @@ build/
 sdkconfig.old
 sdkconfig
 *.o
-.DS_STORE
+.DS_STOREgit

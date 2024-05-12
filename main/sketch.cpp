@@ -6,6 +6,72 @@
 
 #include <Arduino.h>
 #include <Bluepad32.h>
+#include <Wire.h>
+// #include <movingAvg.h>  // https://github.com/JChristensen/movingAvg
+
+
+/*  Vairables Declerations and definition. */
+// Right wheel
+#define IN1 2  // backward
+#define IN2 18 // forward 
+#define ENA 19
+// Left wheel
+#define IN3 4  // backward
+#define IN4 5  // forward
+#define ENB 23
+
+
+#define speedRunningAvgWindowSize 25
+
+// variables to be used in the moving avg instances
+// int R2value;
+// int L2value;
+int currentL2avg;
+int currentR2avg;
+// movingAvg r2avg(speedRunningAvgWindowSize);
+// movingAvg l2avg(speedRunningAvgWindowSize);
+
+/* Functions pointer declaration for moving the left and right wheels.*/
+void (*moveLeftWheel)(int);
+void (*moveRightWheel)(int);
+
+/* Basic Movement functions are declared below */
+
+void forwardRight(int speed) {
+  	digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+    analogWrite(ENA, speed);
+}
+
+void forwardLeft(int speed) {
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, HIGH);
+    analogWrite(ENB, speed);
+}
+
+void reverseRight(int speed) {
+	digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, speed);
+}
+
+void reverseLeft(int speed) {
+	digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENB, speed);
+}
+
+void brakeRight() {
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, LOW);
+}
+
+void brakeLeft() {
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENB, LOW);
+}
 
 //
 // README FIRST, README FIRST, README FIRST
@@ -193,7 +259,36 @@ void processGamepad(ControllerPtr ctl) {
 
     // Another way to query controller data is by getting the buttons() function.
     // See how the different "dump*" functions dump the Controller info.
-    dumpGamepad(ctl);
+        dumpGamepad(ctl);
+
+
+        moveLeftWheel = ctl->r1() ? reverseLeft : forwardLeft;
+        moveRightWheel = ctl->l1() ? reverseRight : forwardRight;
+        
+        int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
+        // currentL2avg = l2avg.reading(L2value);
+		// Serial.println(currentL2avg);
+
+        int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0 ,1050, 0, 250) ;
+
+        // currentR2avg = r2avg.reading(R2value);
+        moveRightWheel(R2value);
+
+        moveLeftWheel(L2value);
+
+
+        // int rX = ctl->axisRX();     // (-511 - 512) right X axis
+        // int rY = ctl->axisRY();       // (-511 - 512) right Y axis
+        // int rightSpeed = abs(rY - rX); // abs as speed is absolute
+        // int leftSpeed = abs(rY + rX);
+        // int mapRightSpeed = map(rightSpeed, 0, 512, 0, 200);
+        // int mapLeftSpeed = map(leftSpeed, 0, 512, 0, 200);
+        // moveLeftWheel = rY < 0 ? reverseLeft : forwardLeft; // if Y negative then we are going backwards
+        // moveRightWheel = rY < 0 ? reverseRight : forwardRight;
+
+        // moveRightWheel(mapRightSpeed);
+
+        // moveLeftWheel(mapLeftSpeed);
 
     // See ArduinoController.h for all the available functions.
 }
@@ -294,6 +389,16 @@ void setup() {
     // This service allows clients, like a mobile app, to setup and see the state of Bluepad32.
     // By default, it is disabled.
     BP32.enableBLEService(false);
+
+    // Set the pin modes for the motor controller pins
+    // left wheel
+    pinMode(IN1, OUTPUT);
+    pinMode(IN2, OUTPUT);
+    pinMode(ENA, OUTPUT);
+    // right wheel
+    pinMode(IN3, OUTPUT);
+    pinMode(IN4, OUTPUT);
+    pinMode(ENB, OUTPUT);
 }
 
 // Arduino loop function. Runs in CPU 1.
@@ -301,8 +406,9 @@ void loop() {
     // This call fetches all the controllers' data.
     // Call this function in your main loop.
     bool dataUpdated = BP32.update();
-    if (dataUpdated)
+    if (dataUpdated){
         processControllers();
+    }
 
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.
