@@ -15,8 +15,8 @@
 #define ENB 23
 
 // Define the GPIO pins connected to the hall sensors
-#define HALL_SENSOR_PIN_1 6
-#define HALL_SENSOR_PIN_2 8
+#define HALL_SENSOR_PIN_1 26
+#define HALL_SENSOR_PIN_2 27
 
 // Define variables to stroe the counts for each hall sensor
 volatile unsigned long countHallSensor1 = 0; 
