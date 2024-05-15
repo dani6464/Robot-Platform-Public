@@ -1,10 +1,11 @@
-Language: Cpp
-BasedOnStyle: Google
+# Defines the Chromium style for automatic reformatting.
+# http://clang.llvm.org/docs/ClangFormatStyleOptions.html
+BasedOnStyle: Chromium
+ColumnLimit: 120
 IndentWidth: 4
 MaxEmptyLinesToKeep: 1
 NamespaceIndentation: All
-ColumnLimit: 80
 PenaltyBreakAssignment: 2
 PenaltyReturnTypeOnItsOwnLine: 200
 PointerAlignment: Left
-SpaceBeforeParens: Never
+SpaceBeforeParens: Never 
