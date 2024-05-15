@@ -1,6 +1,6 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
-// #include <PS4Controller.h>  // https://github.com/aed3/PS4-esp32
+//#include <PS4Controller.h>  // https://github.com/aed3/PS4-esp32
 #include <Wire.h>
 #include <movingAvg.h>  // https://github.com/JChristensen/movingAvg
 
@@ -13,6 +13,14 @@
 #define IN3 4  // backward
 #define IN4 5  // forward
 #define ENB 23
+
+// Define the GPIO pins connected to the hall sensors
+#define HALL_SENSOR_PIN_1 6
+#define HALL_SENSOR_PIN_2 8
+
+// Define variables to stroe the counts for each hall sensor
+volatile unsigned long countHallSensor1 = 0; 
+volatile unsigned long countHallSensor2 = 0; 
 
 #define speedRunningAvgWindowSize 25
 #define controllerMAC "6C:B1:33:99:C6:CF"
@@ -40,8 +48,50 @@ void nonBlockingDelay(int duration) {
         ;
 }
 
-/* Basic Movement functions are declared below */
+/* Interrupt service routine (ISR) for hall sensor 1 */
+void magnetDetector1(){
+    countHallSensor1++;
+}
 
+/* Interrupt service routine (ISR) for hall sensor 2 */
+void magnetDetector2(){
+    countHallSensor2++;
+}
+
+/* Initialize hall sensors */
+void initHallSensors(){
+    pinMode(HALL_SENSOR_PIN_1, INPUT_PULLUP);
+    attachInterrupt(digitalPinToInterrupt(HALL_SENSOR_PIN_1), magnetDetector1, FALLING);
+
+    pinMode(HALL_SENSOR_PIN_2, INPUT_PULLUP);
+    attachInterrupt(digitalPinToInterrupt(HALL_SENSOR_PIN_2), magnetDetector2, FALLING);
+}
+
+/* Get counts of hall sensors 1 and 2 */
+unsigned long getCountHallSensor1(){
+    return countHallSensor1;
+}
+
+unsigned long getCountHallSensor2(){
+    return countHallSensor2;
+}
+
+/* Reset hall sensor counter*/
+void resetHallSensorCounters(){
+    countHallSensor1 = 0;   
+    countHallSensor2 = 0;   
+}
+
+void printHallSensorsCount(){
+    delay(1000); 
+    Serial.print("Counts Sensor 1: ");
+    Serial.println(getCountHallSensor1());
+    Serial.print("Counts Sensor 2: ");
+    Serial.println(getCountHallSensor2());
+    resetHallSensorCounters(); // Reset counts after printing
+}
+
+/* Basic Movement functions are declared below */
 void forwardRight(int speed) {
   	digitalWrite(IN1, LOW);
     digitalWrite(IN2, HIGH);
@@ -205,6 +255,9 @@ void setup() {
     pinMode(IN3, OUTPUT);
     pinMode(IN4, OUTPUT);
     pinMode(ENB, OUTPUT);
+
+    /* initialize hall sensors */
+    initHallSensors();
 
     // initialize the moving average instance declared at the top
     l2avg.begin();
