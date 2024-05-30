@@ -9,17 +9,15 @@
 #include <Wire.h>
 // #include <movingAvg.h>  // https://github.com/JChristensen/movingAvg
 
-
 /*  Vairables Declerations and definition. */
 // Right wheel
-#define IN1 2  // backward
-#define IN2 18 // forward 
+#define IN1 17  // backward
+#define IN2 18  // forward
 #define ENA 19
 // Left wheel
 #define IN3 4  // backward
 #define IN4 5  // forward
 #define ENB 23
-
 
 #define speedRunningAvgWindowSize 25
 
@@ -38,7 +36,7 @@ void (*moveRightWheel)(int);
 /* Basic Movement functions are declared below */
 
 void forwardRight(int speed) {
-  	digitalWrite(IN1, LOW);
+    digitalWrite(IN1, LOW);
     digitalWrite(IN2, HIGH);
     analogWrite(ENA, speed);
 }
@@ -50,13 +48,13 @@ void forwardLeft(int speed) {
 }
 
 void reverseRight(int speed) {
-	digitalWrite(IN1, HIGH);
+    digitalWrite(IN1, HIGH);
     digitalWrite(IN2, LOW);
     analogWrite(ENA, speed);
 }
 
 void reverseLeft(int speed) {
-	digitalWrite(IN3, HIGH);
+    digitalWrite(IN3, HIGH);
     digitalWrite(IN4, LOW);
     analogWrite(ENB, speed);
 }
@@ -93,8 +91,8 @@ ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 // Up to 4 gamepads can be connected at the same time.
 void onConnectedController(ControllerPtr ctl) {
     bool foundEmptySlot = false;
-    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
-        if (myControllers[i] == nullptr) {
+    for(int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        if(myControllers[i] == nullptr) {
             Console.printf("CALLBACK: Controller is connected, index=%d\n", i);
             // Additionally, you can get certain gamepad properties like:
             // Model, VID, PID, BTAddr, flags, etc.
@@ -106,7 +104,7 @@ void onConnectedController(ControllerPtr ctl) {
             break;
         }
     }
-    if (!foundEmptySlot) {
+    if(!foundEmptySlot) {
         Console.println("CALLBACK: Controller connected, but could not found empty slot");
     }
 }
@@ -114,8 +112,8 @@ void onConnectedController(ControllerPtr ctl) {
 void onDisconnectedController(ControllerPtr ctl) {
     bool foundController = false;
 
-    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
-        if (myControllers[i] == ctl) {
+    for(int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        if(myControllers[i] == ctl) {
             Console.printf("CALLBACK: Controller disconnected from index=%d\n", i);
             myControllers[i] = nullptr;
             foundController = true;
@@ -123,7 +121,7 @@ void onDisconnectedController(ControllerPtr ctl) {
         }
     }
 
-    if (!foundController) {
+    if(!foundController) {
         Console.println("CALLBACK: Controller disconnected, but not found in myControllers");
     }
 }
@@ -151,76 +149,28 @@ void dumpGamepad(ControllerPtr ctl) {
     );
 }
 
-void dumpMouse(ControllerPtr ctl) {
-    Console.printf("idx=%d, buttons: 0x%04x, scrollWheel=0x%04x, delta X: %4d, delta Y: %4d\n",
-                   ctl->index(),        // Controller Index
-                   ctl->buttons(),      // bitmask of pressed buttons
-                   ctl->scrollWheel(),  // Scroll Wheel
-                   ctl->deltaX(),       // (-511 - 512) left X Axis
-                   ctl->deltaY()        // (-511 - 512) left Y axis
-    );
+// Function to round to the nearest multiple of 10
+int roundToNearestTen(int value) {
+    return round(value / 10.0) * 10;
 }
 
-void dumpKeyboard(ControllerPtr ctl) {
-    static const char* key_names[] = {
-        // clang-format off
-        // To avoid having too much noise in this file, only a few keys are mapped to strings.
-        // Starts with "A", which is offset 4.
-        "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V",
-        "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
-        // Special keys
-        "Enter", "Escape", "Backspace", "Tab", "Spacebar", "Underscore", "Equal", "OpenBracket", "CloseBracket",
-        "Backslash", "Tilde", "SemiColon", "Quote", "GraveAccent", "Comma", "Dot", "Slash", "CapsLock",
-        // Function keys
-        "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
-        // Cursors and others
-        "PrintScreen", "ScrollLock", "Pause", "Insert", "Home", "PageUp", "Delete", "End", "PageDown",
-        "RightArrow", "LeftArrow", "DownArrow", "UpArrow",
-        // clang-format on
-    };
-    static const char* modifier_names[] = {
-        // clang-format off
-        // From 0xe0 to 0xe7
-        "Left Control", "Left Shift", "Left Alt", "Left Meta",
-        "Right Control", "Right Shift", "Right Alt", "Right Meta",
-        // clang-format on
-    };
-    Console.printf("idx=%d, Pressed keys: ", ctl->index());
-    for (int key = Keyboard_A; key <= Keyboard_UpArrow; key++) {
-        if (ctl->isKeyPressed(static_cast<KeyboardKey>(key))) {
-            const char* keyName = key_names[key-4];
-            Console.printf("%s,", keyName);
-       }
+// Function to round to the nearest multiple of 25
+int roundToNearest25(int value) {
+    if(value <=25){
+        return 0;
     }
-    for (int key = Keyboard_LeftControl; key <= Keyboard_RightMeta; key++) {
-        if (ctl->isKeyPressed(static_cast<KeyboardKey>(key))) {
-            const char* keyName = modifier_names[key-0xe0];
-            Console.printf("%s,", keyName);
-        }
-    }
-    Console.printf("\n");
-}
-
-void dumpBalanceBoard(ControllerPtr ctl) {
-    Console.printf("idx=%d,  TL=%u, TR=%u, BL=%u, BR=%u, temperature=%d\n",
-                   ctl->index(),        // Controller Index
-                   ctl->topLeft(),      // top-left scale
-                   ctl->topRight(),     // top-right scale
-                   ctl->bottomLeft(),   // bottom-left scale
-                   ctl->bottomRight(),  // bottom-right scale
-                   ctl->temperature()   // temperature: used to adjust the scale value's precision
-    );
+    return round(value / 25.0) * 25;
 }
 
 void processGamepad(ControllerPtr ctl) {
     // There are different ways to query whether a button is pressed.
     // By query each button individually:
     //  a(), b(), x(), y(), l1(), etc...
-    if (ctl->a()) {
+    if(ctl->a()) {
         static int colorIdx = 0;
         // Some gamepads like DS4 and DualSense support changing the color LED.
         // It is possible to change it by calling:
-        switch (colorIdx % 3) {
+        switch(colorIdx % 3) {
             case 0:
                 // Red
                 ctl->setColorLED(255, 0, 0);
@@ -237,7 +187,7 @@ void processGamepad(ControllerPtr ctl) {
         colorIdx++;
     }
 
-    if (ctl->b()) {
+    if(ctl->b()) {
         // Turn on the 4 LED. Each bit represents one LED.
         static int led = 0;
         led++;
@@ -248,7 +198,7 @@ void processGamepad(ControllerPtr ctl) {
         ctl->setPlayerLEDs(led & 0x0f);
     }
 
-    if (ctl->x()) {
+    if(ctl->x()) {
         // Some gamepads like DS3, DS4, DualSense, Switch, Xbox One S, Stadia support rumble.
         // It is possible to set it by calling:
         // Some controllers have two motors: "strong motor", "weak motor".
@@ -259,102 +209,60 @@ void processGamepad(ControllerPtr ctl) {
 
     // Another way to query controller data is by getting the buttons() function.
     // See how the different "dump*" functions dump the Controller info.
-        dumpGamepad(ctl);
+    // dumpGamepad(ctl);
 
+    // moveLeftWheel = ctl->r1() ? reverseLeft : forwardLeft;
+    // moveRightWheel = ctl->l1() ? reverseRight : forwardRight;
 
-        moveLeftWheel = ctl->r1() ? reverseLeft : forwardLeft;
-        moveRightWheel = ctl->l1() ? reverseRight : forwardRight;
-        
-        int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
-        // currentL2avg = l2avg.reading(L2value);
-		// Serial.println(currentL2avg);
+    // int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
+    // currentL2avg = l2avg.reading(L2value);
+    // Serial.println(currentL2avg);
 
-        int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0 ,1050, 0, 250) ;
+    // let's use this as throtle
+    int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
 
-        // currentR2avg = r2avg.reading(R2value);
-        moveRightWheel(R2value);
+    // currentR2avg = r2avg.reading(R2value);
+    // moveRightWheel(R2value);
 
-        moveLeftWheel(L2value);
+    // moveLeftWheel(L2value);
 
+    int rX = roundToNearest25(ctl->axisRX());  // (-511 - 512) right X axis
+    int rY = ctl->axisRY();                    // (-511 - 512) right Y axis
 
-        // int rX = ctl->axisRX();     // (-511 - 512) right X axis
-        // int rY = ctl->axisRY();       // (-511 - 512) right Y axis
-        // int rightSpeed = abs(rY - rX); // abs as speed is absolute
-        // int leftSpeed = abs(rY + rX);
-        // int mapRightSpeed = map(rightSpeed, 0, 512, 0, 200);
-        // int mapLeftSpeed = map(leftSpeed, 0, 512, 0, 200);
-        // moveLeftWheel = rY < 0 ? reverseLeft : forwardLeft; // if Y negative then we are going backwards
-        // moveRightWheel = rY < 0 ? reverseRight : forwardRight;
+    float rightSpeedAlpha = abs(rY - rX) / 1024.0f;  // abs as speed is absolute
+    float leftSpeedAlpha = abs(rY + rX) / 1024.0f;
 
-        // moveRightWheel(mapRightSpeed);
+    Console.printf("rY: %d\n", rY);
+    Console.printf("rX: %d\n", rX);
+    Console.println("R2Value");
+    Console.println(R2value);
+    Console.printf("rightAlpha: %.2f\n", rightSpeedAlpha);
+    Console.printf("leftAlpha: %.2f\n", leftSpeedAlpha);
 
-        // moveLeftWheel(mapLeftSpeed);
+    int mapRightSpeed = R2value * rightSpeedAlpha;
+    int mapLeftSpeed = R2value * leftSpeedAlpha;
+    mapRightSpeed = map(mapRightSpeed, 0, 125, 0, 255);
+    mapLeftSpeed = map(mapLeftSpeed, 0, 125, 0, 255);
+    Console.println("rightSpeed");
+    Console.println(mapRightSpeed);
+    Console.println("leftSpeed");
+    Console.println(mapLeftSpeed);
+
+    moveLeftWheel = rY < 0 ? reverseLeft : forwardLeft;  // if Y negative then we are going backwards
+    moveRightWheel = rY < 0 ? reverseRight : forwardRight;
+
+    moveRightWheel(mapRightSpeed);
+
+    moveLeftWheel(mapLeftSpeed);
 
     // See ArduinoController.h for all the available functions.
 }
 
-void processMouse(ControllerPtr ctl) {
-    // This is just an example.
-    if (ctl->scrollWheel() > 0) {
-        // Do Something
-    } else if (ctl->scrollWheel() < 0) {
-        // Do something else
-    }
-
-    // See "dumpMouse" for possible things to query.
-    dumpMouse(ctl);
-}
-
-void processKeyboard(ControllerPtr ctl) {
-
-    if (!ctl->isAnyKeyPressed())
-        return;
-
-    // This is just an example.
-    if (ctl->isKeyPressed(Keyboard_A)) {
-        // Do Something
-        Console.println("Key 'A' pressed");
-    }
-
-    // Don't do "else" here.
-    // Multiple keys can be pressed at the same time.
-    if (ctl->isKeyPressed(Keyboard_LeftShift)) {
-        // Do something else
-        Console.println("Key 'LEFT SHIFT' pressed");
-    }
-
-    // Don't do "else" here.
-    // Multiple keys can be pressed at the same time.
-    if (ctl->isKeyPressed(Keyboard_LeftArrow)) {
-        // Do something else
-        Console.println("Key 'Left Arrow' pressed");
-    }
-
-    // See "dumpKeyboard" for possible things to query.
-    dumpKeyboard(ctl);
-}
-
-void processBalanceBoard(ControllerPtr ctl) {
-    // This is just an example.
-    if (ctl->topLeft() > 10000) {
-        // Do Something
-    }
-
-    // See "dumpBalanceBoard" for possible things to query.
-    dumpBalanceBoard(ctl);
-}
-
 void processControllers() {
-    for (auto myController : myControllers) {
-        if (myController && myController->isConnected() && myController->hasData()) {
-            if (myController->isGamepad()) {
+    for(auto myController : myControllers) {
+        if(myController && myController->isConnected() && myController->hasData()) {
+            if(myController->isGamepad()) {
                 processGamepad(myController);
-            } else if (myController->isMouse()) {
-                processMouse(myController);
-            } else if (myController->isKeyboard()) {
-                processKeyboard(myController);
-            } else if (myController->isBalanceBoard()) {
-                processBalanceBoard(myController);
             } else {
                 Console.printf("Unsupported controller\n");
             }
@@ -406,7 +314,7 @@ void loop() {
     // This call fetches all the controllers' data.
     // Call this function in your main loop.
     bool dataUpdated = BP32.update();
-    if (dataUpdated){
+    if(dataUpdated) {
         processControllers();
     }
 
