@@ -164,7 +164,7 @@ void processGamepad(ControllerPtr ctl) {
         int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
         int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
 
-        int moving = (R2value == 0 || L2value==0) ? 0 : 1;
+        int moving = (R2value == 0 && L2value==0) ? 0 : 1;
 
         // Calculate differential speeds
         int turnFactor = map(cleanX, -512, 512, -255, 255);
