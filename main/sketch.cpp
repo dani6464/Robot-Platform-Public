@@ -50,6 +50,18 @@ void reverseLeft(int speed) {
     analogWrite(ENB, speed);
 }
 
+void brakeRight() {
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, LOW);
+}
+
+void brakeLeft() {
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENB, LOW);
+}
+
 ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 
 
@@ -144,28 +156,38 @@ void processGamepad(ControllerPtr ctl) {
         int dirtyX = ctl->axisX();
         int sensiTrash = 20;
         int cleanX = dirtyX;
-        if(dirtyX < sensiTrash && dirtyX > (-1*sensiTrash)){
-            // need to clean x
-            cleanX = 0;
-        }
+        // if(dirtyX < sensiTrash && dirtyX > (-1*sensiTrash)){
+        //     // need to clean x
+        //     cleanX = 0;
+        // }
 
         int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
-        int moving = R2value == 0 ? 0 : 1;
+        int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
 
-                // Calculate differential speeds
+        int moving = (R2value == 0 || L2value==0) ? 0 : 1;
+
+        // Calculate differential speeds
         int turnFactor = map(cleanX, -512, 512, -255, 255);
-        int speedLeft = constrain(R2value + turnFactor, 0, 255) * moving;
-        int speedRight = constrain(R2value - turnFactor, 0, 255) * moving;
+        int speedRight = constrain(R2value + turnFactor, 50, 200) * moving;
+        int speedLeft = constrain(R2value - turnFactor, 50, 200) * moving;
 
 
-        Console.printf("lX:%d\n", cleanX);
-        Console.printf("R2Value:%d\n", R2value);
-        Console.printf("turnFactor:%d\n", turnFactor);
-        Console.printf("speedLeft:%d\n", speedLeft);
-        Console.printf("speedRight:%d\n", speedRight);
+        // Console.printf("lX:%d \n", cleanX);
+        // Console.printf("R2Value:%d \n", R2value);
+        // Console.printf("speedLeft:%d \n", speedLeft);
+        // Console.printf("speedRight:%d \n", speedRight);
+       if (R2value > L2value){
         forwardRight(speedRight);
+        forwardLeft(speedLeft);   
+        }
+        else if (L2value > R2value){
+        reverseRight(speedRight);
+        reverseLeft(speedLeft);
+        }
+        
+           
+        
 
-        forwardLeft(speedLeft);
     #endif
             // (-511 - 512) right Y axis
 
@@ -264,6 +286,6 @@ void loop() {
     // Detailed info here:
     // https://stackoverflow.com/questions/66278271/task-watchdog-got-triggered-the-tasks-did-not-reset-the-watchdog-in-time
 
-    vTaskDelay(1);
-    // delay(50);
+    // vTaskDelay(1);
+    delay(50);
 }
