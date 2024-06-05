@@ -7,7 +7,6 @@
 #include <Arduino.h>
 #include <Bluepad32.h>
 #include <Wire.h>
-// #include <movingAvg.h>  // https://github.com/JChristensen/movingAvg
 
 /*  Vairables Declerations and definition. */
 // Right wheel
@@ -19,15 +18,7 @@
 #define IN4 5  // forward
 #define ENB 23
 
-#define speedRunningAvgWindowSize 25
-
-// variables to be used in the moving avg instances
-// int R2value;
-// int L2value;
-int currentL2avg;
-int currentR2avg;
-// movingAvg r2avg(speedRunningAvgWindowSize);
-// movingAvg l2avg(speedRunningAvgWindowSize);
+#define JOYSTICK 1
 
 /* Functions pointer declaration for moving the left and right wheels.*/
 void (*moveLeftWheel)(int);
@@ -59,33 +50,8 @@ void reverseLeft(int speed) {
     analogWrite(ENB, speed);
 }
 
-void brakeRight() {
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, LOW);
-    analogWrite(ENA, LOW);
-}
-
-void brakeLeft() {
-    digitalWrite(IN3, LOW);
-    digitalWrite(IN4, LOW);
-    analogWrite(ENB, LOW);
-}
-
-//
-// README FIRST, README FIRST, README FIRST
-//
-// Bluepad32 has a built-in interactive console.
-// By default, it is enabled (hey, this is a great feature!).
-// But it is incompatible with Arduino "Serial" class.
-//
-// Instead of using, "Serial" you can use Bluepad32 "Console" class instead.
-// It is somewhat similar to Serial but not exactly the same.
-//
-// Should you want to still use "Serial", you have to disable the Bluepad32's console
-// from "sdkconfig.defaults" with:
-//    CONFIG_BLUEPAD32_USB_CONSOLE_ENABLE=n
-
 ControllerPtr myControllers[BP32_MAX_GAMEPADS];
+
 
 // This callback gets called any time a new gamepad is connected.
 // Up to 4 gamepads can be connected at the same time.
@@ -149,111 +115,85 @@ void dumpGamepad(ControllerPtr ctl) {
     );
 }
 
-// Function to round to the nearest multiple of 10
 int roundToNearestTen(int value) {
+    if(value < 9 )
+    { 
+        return 0;
+    }
     return round(value / 10.0) * 10;
 }
 
-// Function to round to the nearest multiple of 25
-int roundToNearest25(int value) {
-    if(value <=25){
-        return 0;
-    }
-    return round(value / 25.0) * 25;
-}
-
 void processGamepad(ControllerPtr ctl) {
-    // There are different ways to query whether a button is pressed.
-    // By query each button individually:
-    //  a(), b(), x(), y(), l1(), etc...
-    if(ctl->a()) {
-        static int colorIdx = 0;
-        // Some gamepads like DS4 and DualSense support changing the color LED.
-        // It is possible to change it by calling:
-        switch(colorIdx % 3) {
-            case 0:
-                // Red
-                ctl->setColorLED(255, 0, 0);
-                break;
-            case 1:
-                // Green
-                ctl->setColorLED(0, 255, 0);
-                break;
-            case 2:
-                // Blue
-                ctl->setColorLED(0, 0, 255);
-                break;
+    // FOLLOWING CODE USES TRIGGERS TO DRIVE
+    #ifndef JOYSTICK
+
+        moveLeftWheel = ctl->r1() ? reverseLeft : forwardLeft;
+        moveRightWheel = ctl->l1() ? reverseRight : forwardRight;
+
+        int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
+
+        int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
+
+        moveRightWheel(R2value);
+
+        moveLeftWheel(L2value);
+
+    #endif
+
+    #ifdef JOYSTICK
+        int dirtyX = ctl->axisX();
+        int sensiTrash = 20;
+        int cleanX = dirtyX;
+        if(dirtyX < sensiTrash && dirtyX > (-1*sensiTrash)){
+            // need to clean x
+            cleanX = 0;
         }
-        colorIdx++;
-    }
 
-    if(ctl->b()) {
-        // Turn on the 4 LED. Each bit represents one LED.
-        static int led = 0;
-        led++;
-        // Some gamepads like the DS3, DualSense, Nintendo Wii, Nintendo Switch
-        // support changing the "Player LEDs": those 4 LEDs that usually indicate
-        // the "gamepad seat".
-        // It is possible to change them by calling:
-        ctl->setPlayerLEDs(led & 0x0f);
-    }
+        int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
+        int moving = R2value == 0 ? 0 : 1;
 
-    if(ctl->x()) {
-        // Some gamepads like DS3, DS4, DualSense, Switch, Xbox One S, Stadia support rumble.
-        // It is possible to set it by calling:
-        // Some controllers have two motors: "strong motor", "weak motor".
-        // It is possible to control them independently.
-        ctl->playDualRumble(0 /* delayedStartMs */, 250 /* durationMs */, 0x80 /* weakMagnitude */,
-                            0x40 /* strongMagnitude */);
-    }
+                // Calculate differential speeds
+        int turnFactor = map(cleanX, -512, 512, -255, 255);
+        int speedLeft = constrain(R2value + turnFactor, 0, 255) * moving;
+        int speedRight = constrain(R2value - turnFactor, 0, 255) * moving;
 
-    // Another way to query controller data is by getting the buttons() function.
-    // See how the different "dump*" functions dump the Controller info.
-    // dumpGamepad(ctl);
 
-    // moveLeftWheel = ctl->r1() ? reverseLeft : forwardLeft;
-    // moveRightWheel = ctl->l1() ? reverseRight : forwardRight;
+        Console.printf("lX:%d\n", cleanX);
+        Console.printf("R2Value:%d\n", R2value);
+        Console.printf("turnFactor:%d\n", turnFactor);
+        Console.printf("speedLeft:%d\n", speedLeft);
+        Console.printf("speedRight:%d\n", speedRight);
+        forwardRight(speedRight);
 
-    // int L2value = map(ctl->l2() ? ctl->brake() : 0, 0 ,1050, 0, 250) ;
-    // currentL2avg = l2avg.reading(L2value);
-    // Serial.println(currentL2avg);
+        forwardLeft(speedLeft);
+    #endif
+            // (-511 - 512) right Y axis
 
-    // let's use this as throtle
-    int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
+    // float rightSpeedAlpha = abs(rY - rX) / 1024.0f;  // abs as speed is absolute
+    // float leftSpeedAlpha = abs(rY + rX) / 1024.0f;
 
-    // currentR2avg = r2avg.reading(R2value);
-    // moveRightWheel(R2value);
+    // Console.printf("rY: %d\n", rY);
+    // Console.printf("rX: %d\n", rX);
+    // Console.println("R2Value");
+    // Console.println(R2value);
+    // Console.printf("rightAlpha: %.2f\n", rightSpeedAlpha);
+    // Console.printf("leftAlpha: %.2f\n", leftSpeedAlpha);
 
-    // moveLeftWheel(L2value);
+    // int mapRightSpeed = R2value * rightSpeedAlpha;
+    // int mapLeftSpeed = R2value * leftSpeedAlpha;
+    // mapRightSpeed = map(mapRightSpeed, 0, 125, 0, 255);
+    // mapLeftSpeed = map(mapLeftSpeed, 0, 125, 0, 255);
+    // Console.println("rightSpeed");
+    // Console.println(mapRightSpeed);
+    // Console.println("leftSpeed");
+    // Console.println(mapLeftSpeed);
 
-    int rX = roundToNearest25(ctl->axisRX());  // (-511 - 512) right X axis
-    int rY = ctl->axisRY();                    // (-511 - 512) right Y axis
+    // moveLeftWheel = rY < 0 ? reverseLeft : forwardLeft;  // if Y negative then we are going backwards
+    // moveRightWheel = rY < 0 ? reverseRight : forwardRight;
 
-    float rightSpeedAlpha = abs(rY - rX) / 1024.0f;  // abs as speed is absolute
-    float leftSpeedAlpha = abs(rY + rX) / 1024.0f;
+    // moveRightWheel(mapRightSpeed);
 
-    Console.printf("rY: %d\n", rY);
-    Console.printf("rX: %d\n", rX);
-    Console.println("R2Value");
-    Console.println(R2value);
-    Console.printf("rightAlpha: %.2f\n", rightSpeedAlpha);
-    Console.printf("leftAlpha: %.2f\n", leftSpeedAlpha);
-
-    int mapRightSpeed = R2value * rightSpeedAlpha;
-    int mapLeftSpeed = R2value * leftSpeedAlpha;
-    mapRightSpeed = map(mapRightSpeed, 0, 125, 0, 255);
-    mapLeftSpeed = map(mapLeftSpeed, 0, 125, 0, 255);
-    Console.println("rightSpeed");
-    Console.println(mapRightSpeed);
-    Console.println("leftSpeed");
-    Console.println(mapLeftSpeed);
-
-    moveLeftWheel = rY < 0 ? reverseLeft : forwardLeft;  // if Y negative then we are going backwards
-    moveRightWheel = rY < 0 ? reverseRight : forwardRight;
-
-    moveRightWheel(mapRightSpeed);
-
-    moveLeftWheel(mapLeftSpeed);
+    // moveLeftWheel(mapLeftSpeed);
 
     // See ArduinoController.h for all the available functions.
 }
@@ -324,6 +264,6 @@ void loop() {
     // Detailed info here:
     // https://stackoverflow.com/questions/66278271/task-watchdog-got-triggered-the-tasks-did-not-reset-the-watchdog-in-time
 
-    //     vTaskDelay(1);
-    delay(150);
+    vTaskDelay(1);
+    // delay(50);
 }
