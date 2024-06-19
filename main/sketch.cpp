@@ -62,6 +62,59 @@ void brakeLeft() {
     analogWrite(ENB, LOW);
 }
 
+
+
+
+
+/**
+ * Moves the robot forward in three stages, then backward in three stages, with brief stops in between.
+ */
+void nudgeForwardClean() {
+    // Define the durations and speeds
+    unsigned long duration = 100; // Set your thirdDuration in milliseconds
+    int speed1 = 130;
+    int speed2 = 70;
+    int speed3 = 30;
+    int delayTime = 200;
+
+    // Move forward in three stages
+    forwardLeft(speed1);
+    forwardRight(speed1);
+    delay(duration);
+
+    forwardLeft(speed2);
+    forwardRight(speed2);
+    delay(duration);
+
+    forwardLeft(speed3);
+    forwardRight(speed3);
+    delay(duration);
+
+    // Stop briefly
+    forwardLeft(0);
+    forwardRight(0);
+    delay(delayTime);
+
+    // Move backward in three stages
+    reverseLeft(speed1);
+    reverseRight(speed1);
+    delay(duration);
+
+    reverseLeft(speed2);
+    reverseRight(speed2);
+    delay(duration);
+
+    reverseLeft(speed3);
+    reverseRight(speed3);
+    delay(duration);
+
+    // Stop briefly
+    reverseLeft(0);
+    reverseRight(0);
+    delay(delayTime);
+    
+}
+
 ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 
 
@@ -194,7 +247,9 @@ void processGamepad(ControllerPtr ctl) {
         forwardRight(0);
         forwardLeft(0);  
         }
-        
+        if (ctl->dpad() == 1) {
+            nudgeForwardClean();  
+        }
            
         
 
