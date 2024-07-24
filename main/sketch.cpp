@@ -62,6 +62,59 @@ void brakeLeft() {
     analogWrite(ENB, LOW);
 }
 
+
+
+
+
+/**
+ * Moves the robot forward in three stages, then backward in three stages, with brief stops in between.
+ */
+void nudgeForwardClean() {
+    // Define the durations and speeds
+    unsigned long duration = 150; // Set your thirdDuration in milliseconds
+    int speed1 = 210;
+    int speed2 = 140;
+    int speed3 = 60;
+    int delayTime = 200;
+
+    // Move forward in three stages
+    forwardLeft(speed1);
+    forwardRight(speed1);
+    delay(duration);
+
+    forwardLeft(speed2);
+    forwardRight(speed2);
+    delay(duration);
+
+    forwardLeft(speed3);
+    forwardRight(speed3);
+    delay(duration);
+
+    // Stop briefly
+    forwardLeft(0);
+    forwardRight(0);
+    delay(delayTime);
+
+    // Move backward in three stages
+    reverseLeft(speed1);
+    reverseRight(speed1);
+    delay(duration);
+
+    reverseLeft(speed2);
+    reverseRight(speed2);
+    delay(duration);
+
+    reverseLeft(speed3);
+    reverseRight(speed3);
+    delay(duration);
+
+    // Stop briefly
+    reverseLeft(0);
+    reverseRight(0);
+    delay(delayTime);
+    
+}
+
 ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 
 
@@ -169,10 +222,10 @@ void processGamepad(ControllerPtr ctl) {
 
         // Calculate differential speeds
         int turnFactor = map(cleanX, -512, 512, -255, 255);
-        int speedRight = constrain(R2value + turnFactor, 50, 200) * movingFwd;
-        int speedLeft = constrain(R2value - turnFactor, 50, 200) * movingFwd;
-        int speedRightBack = constrain(L2value + turnFactor, 50, 200) * movingBack;
-        int speedLeftBack = constrain(L2value - turnFactor, 50, 200) * movingBack;
+        int speedRight = constrain(R2value + turnFactor, 50, 250) * movingFwd;
+        int speedLeft = constrain(R2value - turnFactor, 50, 250) * movingFwd;
+        int speedRightBack = constrain(L2value + turnFactor, 50, 250) * movingBack;
+        int speedLeftBack = constrain(L2value - turnFactor, 50, 250) * movingBack;
         int shouldForward = R2value > L2value;
 
 
@@ -194,7 +247,9 @@ void processGamepad(ControllerPtr ctl) {
         forwardRight(0);
         forwardLeft(0);  
         }
-        
+        if (ctl->dpad() == 1) {
+            nudgeForwardClean();  
+        }
            
         
 
@@ -297,5 +352,5 @@ void loop() {
     // https://stackoverflow.com/questions/66278271/task-watchdog-got-triggered-the-tasks-did-not-reset-the-watchdog-in-time
 
     // vTaskDelay(1);
-    delay(50);
+    delay(25);
 }
