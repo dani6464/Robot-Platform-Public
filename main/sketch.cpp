@@ -71,10 +71,10 @@ void brakeLeft() {
  */
 void nudgeForwardClean() {
     // Define the durations and speeds
-    unsigned long duration = 100; // Set your thirdDuration in milliseconds
-    int speed1 = 130;
-    int speed2 = 70;
-    int speed3 = 30;
+    unsigned long duration = 150; // Set your thirdDuration in milliseconds
+    int speed1 = 210;
+    int speed2 = 140;
+    int speed3 = 60;
     int delayTime = 200;
 
     // Move forward in three stages
@@ -222,10 +222,10 @@ void processGamepad(ControllerPtr ctl) {
 
         // Calculate differential speeds
         int turnFactor = map(cleanX, -512, 512, -255, 255);
-        int speedRight = constrain(R2value + turnFactor, 50, 200) * movingFwd;
-        int speedLeft = constrain(R2value - turnFactor, 50, 200) * movingFwd;
-        int speedRightBack = constrain(L2value + turnFactor, 50, 200) * movingBack;
-        int speedLeftBack = constrain(L2value - turnFactor, 50, 200) * movingBack;
+        int speedRight = constrain(R2value + turnFactor, 50, 250) * movingFwd;
+        int speedLeft = constrain(R2value - turnFactor, 50, 250) * movingFwd;
+        int speedRightBack = constrain(L2value + turnFactor, 50, 250) * movingBack;
+        int speedLeftBack = constrain(L2value - turnFactor, 50, 250) * movingBack;
         int shouldForward = R2value > L2value;
 
 
@@ -352,5 +352,5 @@ void loop() {
     // https://stackoverflow.com/questions/66278271/task-watchdog-got-triggered-the-tasks-did-not-reset-the-watchdog-in-time
 
     // vTaskDelay(1);
-    delay(50);
+    delay(25);
 }
