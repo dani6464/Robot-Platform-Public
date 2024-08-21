@@ -2,6 +2,9 @@
 #include "ControllerHandler.h"
 #include "MotorControl.h"
 #include "RobotMovement.h"
+// #include "WirelessMonitor.h"
+
+// WirelessMonitor wm;  // Start the wireless monitor
 
 void setup() {
     Console.printf("Firmware: %s\n", BP32.firmwareVersion());
@@ -39,6 +42,9 @@ void setup() {
     pinMode(IN3, OUTPUT);
     pinMode(IN4, OUTPUT);
     pinMode(ENB, OUTPUT);
+
+    // WirelessMonitor wm;  // Start the wireless monitor
+    // wm.setup();
 }
 
 void loop() {
@@ -48,6 +54,7 @@ void loop() {
     if (dataUpdated) {
         processControllers();
     }
+    // wm.loop();
 
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.

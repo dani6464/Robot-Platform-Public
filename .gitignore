@@ -2,3 +2,5 @@ build/
 sdkconfig.old
 sdkconfig
 *.o
+.vscode
+.DS_Store
