@@ -1,4 +1,5 @@
 #include "ControllerHandler.h"
+#define DEBUG
 
 ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 void (*moveLeftWheel)(int);
@@ -62,13 +63,6 @@ void dumpGamepad(ControllerPtr ctl) {
     );
 }
 
-int roundToNearestTen(int value) {
-    if (value < 9) {
-        return 0;
-    }
-    return round(value / 10.0) * 10;
-}
-
 void processGamepad(ControllerPtr ctl) {
 // FOLLOWING CODE USES TRIGGERS TO DRIVE
 #ifndef JOYSTICK
@@ -108,7 +102,8 @@ void processGamepad(ControllerPtr ctl) {
     int speedRightBack = constrain(L2value + turnFactor, 50, 250) * movingBack;
     int speedLeftBack = constrain(L2value - turnFactor, 50, 250) * movingBack;
     int shouldForward = R2value > L2value;
-
+    
+    #ifdef DEBUG
     Console.printf("lX:%d \n", cleanX);
     Console.printf("shouldForward:%d \n", shouldForward);
     Console.printf("movingBack:%d \n", movingBack);
@@ -116,6 +111,8 @@ void processGamepad(ControllerPtr ctl) {
     Console.printf("R2Value:%d \n", R2value);
     Console.printf("speedLeft:%d \n", speedLeft);
     Console.printf("speedRight:%d \n", speedRight);
+    #endif
+
     if (shouldForward && movingFwd) {
         forwardRight(speedRight);
         forwardLeft(speedLeft);

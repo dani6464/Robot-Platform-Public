@@ -1,14 +1,8 @@
 #include <Arduino.h>
+#include "Config.h"
 #include "ControllerHandler.h"
 #include "MotorControl.h"
 #include "RobotMovement.h"
-// #include "WirelessMonitor.h"
-// #include <AsyncTCP.h>
-// #include <ESPAsyncWebServer.h>
-// #include <WebSocketsServer.h>
-
-// WirelessMonitor wm;  // Start the wireless monitor
-long lastPrint = 0;
 void setup() {
     Console.printf("Firmware: %s\n", BP32.firmwareVersion());
     const uint8_t* addr = BP32.localBdAddress();
@@ -59,15 +53,11 @@ void loop() {
         processControllers();
     }
 
-    // wm.print("Hello from the main loop");
-    // wm.loop();
-
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.
     // If your main loop doesn't have one, just add a simple `vTaskDelay(1)`.
     // Detailed info here:
     // https://stackoverflow.com/questions/66278271/task-watchdog-got-triggered-the-tasks-did-not-reset-the-watchdog-in-time
-
-    vTaskDelay(1);
-    // delay(25);
+    // vTaskDelay(1);
+    delay(25);
 }
