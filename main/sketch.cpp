@@ -2,12 +2,12 @@
 #include "ControllerHandler.h"
 #include "MotorControl.h"
 #include "RobotMovement.h"
-#include "WirelessMonitor.h"
+// #include "WirelessMonitor.h"
 // #include <AsyncTCP.h>
 // #include <ESPAsyncWebServer.h>
 // #include <WebSocketsServer.h>
 
-WirelessMonitor wm;  // Start the wireless monitor
+// WirelessMonitor wm;  // Start the wireless monitor
 long lastPrint = 0;
 void setup() {
     Console.printf("Firmware: %s\n", BP32.firmwareVersion());
@@ -46,30 +46,21 @@ void setup() {
     pinMode(IN4, OUTPUT);
     pinMode(ENB, OUTPUT);
 
-    wm.setup();
-    wm.print("Hello from the setup");
-    lastPrint = millis();
+    // wm.setup();
+    // wm.print("Hello from the setup");
+    // lastPrint = millis();
 }
 
 void loop() {
     // This call fetches all the controllers' data.
     // Call this function in your main loop.
-    // bool dataUpdated = BP32.update();
-    // if (dataUpdated) {
-    //     processControllers();
-    // }
-    /* The line `wm.print("Hello from the main loop");` is calling the `print` method of the
-    `WirelessMonitor` object `wm` to display the message "Hello from the main loop". This message is
-    likely being sent to some form of wireless output or display, as the `WirelessMonitor` class
-    suggests it is handling wireless communication or monitoring. */
-    // wm.print("Hello from the main loop");
-    wm.loop();
+    bool dataUpdated = BP32.update();
+    if (dataUpdated) {
+        processControllers();
+    }
 
-    // wm.print("Hello from the setup");
-    // if (millis() - lastPrint > 1000) {
-    //     Console.println("[APP] Free memory: " + String(esp_get_free_heap_size()) + " bytes");
-    //     lastPrint = millis();
-    // }
+    // wm.print("Hello from the main loop");
+    // wm.loop();
 
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.
