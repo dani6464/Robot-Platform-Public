@@ -1,17 +1,3 @@
-Please use LVVM formatting.
-In VSCode:
-1. Go to Settings (Gear icon).
-2. In the search field type "C_Cpp.clang_format_fallbackStyle".
-3. If it doesn't already appear there, type LVVM.
-4. To format: right click -> Format Document.
-
-Make sure you do it before committing, this will be checked in reviews.
-
-# The following is the readme from the template:
-
-
-
-
 # ESP-IDF + Arduino + Bluepad32 template app
 
 [![discord](https://img.shields.io/discord/775177861665521725.svg)](https://discord.gg/r5aMn6Cw5q)
