@@ -1,5 +1,5 @@
 #include "MotorControl.h"
-#include "Config.h"
+#include "../../include/Config.h"
 
 void forwardRight(int speed) {
     digitalWrite(IN1, LOW);
