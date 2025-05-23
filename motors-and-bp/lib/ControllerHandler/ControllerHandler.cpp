@@ -83,6 +83,18 @@ void processGamepad(ControllerPtr ctl) {
 #endif
 
 #ifdef JOYSTICK
+
+    if (ctl->isConnected()) {
+        Console.printf("CALLBACK: Controller is connected, index=%d\n", ctl->index());
+        if (ctl->x()) {
+            ctl->setRumble(0x80, 0x80);
+            Console.println("Rumble on\n");
+        } else {
+            ctl->setRumble(0x00, 0x00);
+            Console.println("Rumble off\n");
+        }
+    }
+
     int dirtyX = ctl->axisX();
     int sensiTrash = 20;
     int cleanX = dirtyX;
@@ -104,8 +116,8 @@ void processGamepad(ControllerPtr ctl) {
     int speedRightBack = constrain(L2value + turnFactor, 50, 250) * movingBack;
     int speedLeftBack = constrain(L2value - turnFactor, 50, 250) * movingBack;
     int shouldForward = R2value > L2value;
-    
-    #ifdef DEBUG
+
+#ifdef DEBUG
     Console.printf("lX:%d \n", cleanX);
     Console.printf("shouldForward:%d \n", shouldForward);
     Console.printf("movingBack:%d \n", movingBack);
@@ -113,7 +125,7 @@ void processGamepad(ControllerPtr ctl) {
     Console.printf("R2Value:%d \n", R2value);
     Console.printf("speedLeft:%d \n", speedLeft);
     Console.printf("speedRight:%d \n", speedRight);
-    #endif
+#endif
 
     if (shouldForward && movingFwd) {
         forwardRight(speedRight);
