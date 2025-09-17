@@ -30,15 +30,17 @@ void setup() {
     // By default, it is disabled.
     BP32.enableBLEService(false);
 
-    // Set the pin modes for the motor controller pins
-    // left wheel
-    pinMode(IN1, OUTPUT);
-    pinMode(IN2, OUTPUT);
-    pinMode(ENA, OUTPUT);
-    // right wheel
-    pinMode(IN3, OUTPUT);
-    pinMode(IN4, OUTPUT);
-    pinMode(ENB, OUTPUT);
+    // Set the pin modes for ZSX11H motor drivers
+    // Right motor
+    pinMode(RIGHT_SPEED, OUTPUT);
+    pinMode(RIGHT_DIR, OUTPUT);
+    // Left motor
+    pinMode(LEFT_SPEED, OUTPUT);
+    pinMode(LEFT_DIR, OUTPUT);
+    
+    // Initialize direction pins to a known state
+    digitalWrite(RIGHT_DIR, HIGH);
+    digitalWrite(LEFT_DIR, HIGH);
 
     // wm.setup();
     // wm.print("Hello from the setup");

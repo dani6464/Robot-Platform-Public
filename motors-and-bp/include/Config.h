@@ -2,13 +2,12 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// Right wheel
-#define IN1 17  // backward
-#define IN2 18  // forward
-#define ENA 19
-// Left wheel
-#define IN3 4  // backward
-#define IN4 5  // forward
-#define ENB 23
+// ZSX11H Motor Driver pins
+// Right motor
+#define RIGHT_SPEED 26  // Speed control (0-5V input on driver)
+#define RIGHT_DIR 33    // Direction control pin
+// Left motor
+#define LEFT_SPEED 25   // Speed control (0-5V input on driver)
+#define LEFT_DIR 32     // Direction control pin
 
 #endif  // CONFIG_H

@@ -2,37 +2,31 @@
 #include "../../include/Config.h"
 
 void forwardRight(int speed) {
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, HIGH);
-    analogWrite(ENA, speed);
+    digitalWrite(RIGHT_DIR, HIGH); // Set direction to forward
+    dacWrite(RIGHT_SPEED, speed); // Set speed (0-255)
 }
 
 void forwardLeft(int speed) {
-    digitalWrite(IN3, LOW);
-    digitalWrite(IN4, HIGH);
-    analogWrite(ENB, speed);
+    digitalWrite(LEFT_DIR, LOW); // Set direction to forward
+    dacWrite(LEFT_SPEED, speed); // Set speed (0-255)
 }
 
 void reverseRight(int speed) {
-    digitalWrite(IN1, HIGH);
-    digitalWrite(IN2, LOW);
-    analogWrite(ENA, speed);
+    digitalWrite(RIGHT_DIR, LOW); // Set direction to reverse
+    dacWrite(RIGHT_SPEED, speed); // Set speed (0-255)
 }
 
 void reverseLeft(int speed) {
-    digitalWrite(IN3, HIGH);
-    digitalWrite(IN4, LOW);
-    analogWrite(ENB, speed);
+    digitalWrite(LEFT_DIR, HIGH); // Set direction to reverse
+    dacWrite(LEFT_SPEED, speed); // Set speed (0-255)
 }
 
 void brakeRight() {
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, LOW);
-    analogWrite(ENA, LOW);
+    dacWrite(RIGHT_SPEED, 0); // Set speed to 0 to brake
+    // For brushless motors with ZSX11H, setting speed to 0 will stop the motor
 }
 
 void brakeLeft() {
-    digitalWrite(IN3, LOW);
-    digitalWrite(IN4, LOW);
-    analogWrite(ENB, LOW);
+    dacWrite(LEFT_SPEED, 0); // Set speed to 0 to brake
+    // For brushless motors with ZSX11H, setting speed to 0 will stop the motor
 }
