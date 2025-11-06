@@ -4,11 +4,11 @@
 // PWM channels for motor control
 #define RIGHT_PWM_CHANNEL 0
 #define LEFT_PWM_CHANNEL 1
-#define PWM_FREQ 1000  // 1kHz PWM frequency
+#define PWM_FREQ 1000     // 1kHz PWM frequency
 #define PWM_RESOLUTION 8  // 8-bit resolution (0-255)
 
 // Smooth deceleration settings
-#define DECEL_RATE 15  // Speed reduction per update (lower = smoother, higher = faster stop)
+#define DECEL_RATE 40  // Speed reduction per update (lower = smoother, higher = faster stop)
 
 // Initialize PWM - call this from setup()
 static bool pwm_initialized = false;
@@ -140,13 +140,13 @@ void reverseLeft(int speed) {
 }
 
 void brakeRight() {
-    initMotorPWM();  // Ensure PWM is initialized
-    ledcWrite(RIGHT_PWM_CHANNEL, 0); // Set PWM to 0% duty cycle
+    initMotorPWM();                   // Ensure PWM is initialized
+    ledcWrite(RIGHT_PWM_CHANNEL, 0);  // Set PWM to 0% duty cycle
     // PWM signal continues at 0% duty, keeping the driver alive
 }
 
 void brakeLeft() {
-    initMotorPWM();  // Ensure PWM is initialized
-    ledcWrite(LEFT_PWM_CHANNEL, 0); // Set PWM to 0% duty cycle
+    initMotorPWM();                  // Ensure PWM is initialized
+    ledcWrite(LEFT_PWM_CHANNEL, 0);  // Set PWM to 0% duty cycle
     // PWM signal continues at 0% duty, keeping the driver alive
 }
