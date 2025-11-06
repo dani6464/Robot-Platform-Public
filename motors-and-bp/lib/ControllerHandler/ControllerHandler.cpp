@@ -109,8 +109,17 @@ void processGamepad(ControllerPtr ctl) {
         cleanX = 0;
     }
 
-    int R2value = map(ctl->r2() ? ctl->throttle() : 0, 0, 1050, 0, 250);
-    int L2value = map(ctl->l2() ? ctl->brake() : 0, 0, 1050, 0, 250);
+    // Read raw trigger values
+    int R2raw = ctl->r2() ? ctl->throttle() : 0;
+    int L2raw = ctl->l2() ? ctl->brake() : 0;
+
+    // Apply deadzone to triggers to smooth out release (ignore values below 50)
+    #define TRIGGER_DEADZONE 50
+    R2raw = (R2raw < TRIGGER_DEADZONE) ? 0 : R2raw;
+    L2raw = (L2raw < TRIGGER_DEADZONE) ? 0 : L2raw;
+
+    int R2value = map(R2raw, 0, 1050, 0, 250);
+    int L2value = map(L2raw, 0, 1050, 0, 250);
 
     int movingFwd = (R2value == 0) ? 0 : 1;
     int movingBack = (L2value == 0) ? 0 : 1;
@@ -153,8 +162,11 @@ void processControllers() {
     bool anyControllerConnected = false;
 
     for (auto myController : myControllers) {
-        if (myController && myController->isConnected() && myController->hasData()) {
+        if (myController && myController->isConnected()) {
             anyControllerConnected = true;
+
+            // Always process to enable smooth motor transitions
+            // The motor control uses gradual deceleration that needs continuous updates
             if (myController->isGamepad()) {
                 processGamepad(myController);
             }

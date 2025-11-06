@@ -50,10 +50,11 @@ void setup() {
 void loop() {
     // This call fetches all the controllers' data.
     // Call this function in your main loop.
-    bool dataUpdated = BP32.update();
-    if (dataUpdated) {
-        processControllers();
-    }
+    BP32.update();
+
+    // IMPORTANT: Always call processControllers to enable smooth motor transitions
+    // The motor control now has smooth deceleration that needs continuous updates
+    processControllers();
 
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.

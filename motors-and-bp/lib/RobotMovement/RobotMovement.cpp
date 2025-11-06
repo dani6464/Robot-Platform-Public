@@ -1,41 +1,38 @@
 #include "RobotMovement.h"
 
 void nudgeForwardClean() {
-    unsigned long duration = 150;  // Set your thirdDuration in milliseconds
-    int speed1 = 210;
-    int speed2 = 140;
-    int speed3 = 60;
-    int delayTime = 200;
+    // Animation that works with smooth transitions
+    // Longer delays allow gradual speed changes to complete
 
-    forwardLeft(speed1);
-    forwardRight(speed1);
-    delay(duration);
+    // Forward sequence - accelerate
+    for (int i = 0; i < 20; i++) {
+        forwardLeft(210);
+        forwardRight(210);
+        delay(25);  // Allow smooth ramp-up
+    }
 
-    forwardLeft(speed2);
-    forwardRight(speed2);
-    delay(duration);
+    // Decelerate forward
+    for (int i = 0; i < 10; i++) {
+        forwardLeft(0);
+        forwardRight(0);
+        delay(25);  // Allow smooth ramp-down
+    }
 
-    forwardLeft(speed3);
-    forwardRight(speed3);
-    delay(duration);
+    delay(100);  // Pause
 
-    forwardLeft(0);
-    forwardRight(0);
-    delay(delayTime);
+    // Reverse sequence - accelerate
+    for (int i = 0; i < 20; i++) {
+        reverseLeft(210);
+        reverseRight(210);
+        delay(25);  // Allow smooth ramp-up and direction change
+    }
 
-    reverseLeft(speed1);
-    reverseRight(speed1);
-    delay(duration);
+    // Decelerate reverse
+    for (int i = 0; i < 10; i++) {
+        reverseLeft(0);
+        reverseRight(0);
+        delay(25);  // Allow smooth ramp-down
+    }
 
-    reverseLeft(speed2);
-    reverseRight(speed2);
-    delay(duration);
-
-    reverseLeft(speed3);
-    reverseRight(speed3);
-    delay(duration);
-
-    reverseLeft(0);
-    reverseRight(0);
-    delay(delayTime);
+    delay(100);  // Final pause
 }

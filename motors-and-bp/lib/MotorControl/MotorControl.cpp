@@ -7,8 +7,17 @@
 #define PWM_FREQ 1000  // 1kHz PWM frequency
 #define PWM_RESOLUTION 8  // 8-bit resolution (0-255)
 
+// Smooth deceleration settings
+#define DECEL_RATE 15  // Speed reduction per update (lower = smoother, higher = faster stop)
+
 // Initialize PWM - call this from setup()
 static bool pwm_initialized = false;
+
+// Track current motor speeds for smooth transitions
+static int currentRightSpeed = 0;
+static int currentLeftSpeed = 0;
+static bool currentRightDir = HIGH;  // HIGH = forward
+static bool currentLeftDir = LOW;    // LOW = forward
 
 void initMotorPWM() {
     if (!pwm_initialized) {
@@ -24,28 +33,110 @@ void initMotorPWM() {
     }
 }
 
+// Helper function to smoothly transition motor speed
+int smoothTransition(int current, int target, int rate) {
+    if (current == target) {
+        return target;
+    } else if (current > target) {
+        // Decelerating
+        int newSpeed = current - rate;
+        return (newSpeed < target) ? target : newSpeed;
+    } else {
+        // Accelerating - can be instant or smooth
+        return target;  // Instant acceleration (change to gradual if needed)
+    }
+}
+
 void forwardRight(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
-    digitalWrite(RIGHT_DIR, HIGH); // Set direction to forward
-    ledcWrite(RIGHT_PWM_CHANNEL, speed); // Set PWM duty cycle (0-255)
+
+    bool newDir = HIGH;  // Forward direction
+
+    // If changing direction while moving, gradually stop first, then change direction
+    if (currentRightDir != newDir && currentRightSpeed > 0) {
+        // Gradually decelerate before changing direction
+        currentRightSpeed = smoothTransition(currentRightSpeed, 0, DECEL_RATE);
+        if (currentRightSpeed == 0) {
+            // Only change direction once fully stopped
+            currentRightDir = newDir;
+        }
+    } else {
+        // Same direction or already stopped - smooth transition
+        currentRightSpeed = smoothTransition(currentRightSpeed, speed, DECEL_RATE);
+        currentRightDir = newDir;
+    }
+
+    digitalWrite(RIGHT_DIR, currentRightDir);
+    ledcWrite(RIGHT_PWM_CHANNEL, currentRightSpeed);
 }
 
 void forwardLeft(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
-    digitalWrite(LEFT_DIR, LOW); // Set direction to forward
-    ledcWrite(LEFT_PWM_CHANNEL, speed); // Set PWM duty cycle (0-255)
+
+    bool newDir = LOW;  // Forward direction
+
+    // If changing direction while moving, gradually stop first, then change direction
+    if (currentLeftDir != newDir && currentLeftSpeed > 0) {
+        // Gradually decelerate before changing direction
+        currentLeftSpeed = smoothTransition(currentLeftSpeed, 0, DECEL_RATE);
+        if (currentLeftSpeed == 0) {
+            // Only change direction once fully stopped
+            currentLeftDir = newDir;
+        }
+    } else {
+        // Same direction or already stopped - smooth transition
+        currentLeftSpeed = smoothTransition(currentLeftSpeed, speed, DECEL_RATE);
+        currentLeftDir = newDir;
+    }
+
+    digitalWrite(LEFT_DIR, currentLeftDir);
+    ledcWrite(LEFT_PWM_CHANNEL, currentLeftSpeed);
 }
 
 void reverseRight(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
-    digitalWrite(RIGHT_DIR, LOW); // Set direction to reverse
-    ledcWrite(RIGHT_PWM_CHANNEL, speed); // Set PWM duty cycle (0-255)
+
+    bool newDir = LOW;  // Reverse direction
+
+    // If changing direction while moving, gradually stop first, then change direction
+    if (currentRightDir != newDir && currentRightSpeed > 0) {
+        // Gradually decelerate before changing direction
+        currentRightSpeed = smoothTransition(currentRightSpeed, 0, DECEL_RATE);
+        if (currentRightSpeed == 0) {
+            // Only change direction once fully stopped
+            currentRightDir = newDir;
+        }
+    } else {
+        // Same direction or already stopped - smooth transition
+        currentRightSpeed = smoothTransition(currentRightSpeed, speed, DECEL_RATE);
+        currentRightDir = newDir;
+    }
+
+    digitalWrite(RIGHT_DIR, currentRightDir);
+    ledcWrite(RIGHT_PWM_CHANNEL, currentRightSpeed);
 }
 
 void reverseLeft(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
-    digitalWrite(LEFT_DIR, HIGH); // Set direction to reverse
-    ledcWrite(LEFT_PWM_CHANNEL, speed); // Set PWM duty cycle (0-255)
+
+    bool newDir = HIGH;  // Reverse direction
+
+    // If changing direction while moving, gradually stop first, then change direction
+    if (currentLeftDir != newDir && currentLeftSpeed > 0) {
+        // Gradually decelerate before changing direction
+        currentLeftSpeed = smoothTransition(currentLeftSpeed, 0, DECEL_RATE);
+        if (currentLeftSpeed == 0) {
+            // Only change direction once fully stopped
+            currentLeftDir = newDir;
+        }
+    } else {
+        // Same direction or already stopped - smooth transition
+        currentLeftSpeed = smoothTransition(currentLeftSpeed, speed, DECEL_RATE);
+        currentLeftDir = newDir;
+    }
+
+    digitalWrite(LEFT_DIR, currentLeftDir);
+    ledcWrite(LEFT_PWM_CHANNEL, currentLeftSpeed);
 }
 
 void brakeRight() {
