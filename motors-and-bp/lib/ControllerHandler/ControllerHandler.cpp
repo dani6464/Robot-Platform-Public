@@ -145,7 +145,10 @@ void processGamepad(ControllerPtr ctl) {
 
 void processControllers() {
     for (auto myController : myControllers) {
-        if (myController && myController->isConnected() && myController->hasData()) {
+        // Removed hasData() check to ensure continuous motor updates
+        // This keeps the ZSX11H motor driver alive by continuously sending commands
+        // even when the controller state hasn't changed
+        if (myController && myController->isConnected()) {
             if (myController->isGamepad()) {
                 processGamepad(myController);
             } else {

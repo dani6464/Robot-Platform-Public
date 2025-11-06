@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 
+void initMotorPWM();  // Initialize PWM for motors
 void forwardRight(int speed);
 void forwardLeft(int speed);
 void reverseRight(int speed);

@@ -31,16 +31,16 @@ void setup() {
     BP32.enableBLEService(false);
 
     // Set the pin modes for ZSX11H motor drivers
-    // Right motor
-    pinMode(RIGHT_SPEED, OUTPUT);
+    // Direction pins only (speed pins will be configured by PWM)
     pinMode(RIGHT_DIR, OUTPUT);
-    // Left motor
-    pinMode(LEFT_SPEED, OUTPUT);
     pinMode(LEFT_DIR, OUTPUT);
-    
+
     // Initialize direction pins to a known state
     digitalWrite(RIGHT_DIR, HIGH);
     digitalWrite(LEFT_DIR, HIGH);
+
+    // Initialize PWM for motor speed control
+    initMotorPWM();
 
     // wm.setup();
     // wm.print("Hello from the setup");
@@ -50,10 +50,13 @@ void setup() {
 void loop() {
     // This call fetches all the controllers' data.
     // Call this function in your main loop.
-    bool dataUpdated = BP32.update();
-    if (dataUpdated) {
-        processControllers();
-    }
+    BP32.update();
+
+    // IMPORTANT: Always process controllers, even if data hasn't changed
+    // This keeps the ZSX11H motor driver alive by continuously refreshing commands
+    // The driver has a built-in safety timeout (~1-2 seconds) that stops motors
+    // if it doesn't receive regular control signals
+    processControllers();
 
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.
