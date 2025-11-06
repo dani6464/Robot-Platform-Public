@@ -31,6 +31,12 @@ void onDisconnectedController(ControllerPtr ctl) {
     for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
         if (myControllers[i] == ctl) {
             Console.printf("CALLBACK: Controller disconnected from index=%d\n", i);
+
+            // SAFETY: Stop all motors immediately when controller disconnects
+            forwardRight(0);
+            forwardLeft(0);
+            Console.println("SAFETY: All motors stopped due to controller disconnect");
+
             myControllers[i] = nullptr;
             foundController = true;
             break;
@@ -144,16 +150,25 @@ void processGamepad(ControllerPtr ctl) {
 }
 
 void processControllers() {
+    bool anyControllerConnected = false;
+
     for (auto myController : myControllers) {
-        // Removed hasData() check to ensure continuous motor updates
-        // This keeps the ZSX11H motor driver alive by continuously sending commands
-        // even when the controller state hasn't changed
-        if (myController && myController->isConnected()) {
+        if (myController && myController->isConnected() && myController->hasData()) {
+            anyControllerConnected = true;
             if (myController->isGamepad()) {
                 processGamepad(myController);
-            } else {
-                Console.printf("Unsupported controller\n");
             }
+        }
+    }
+
+    // SAFETY: If no controllers are connected, ensure motors are stopped
+    if (!anyControllerConnected) {
+        static unsigned long lastStopCommand = 0;
+        // Send stop command every 100ms when no controller connected
+        if (millis() - lastStopCommand > 100) {
+            forwardRight(0);
+            forwardLeft(0);
+            lastStopCommand = millis();
         }
     }
 }

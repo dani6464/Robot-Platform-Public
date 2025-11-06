@@ -50,13 +50,10 @@ void setup() {
 void loop() {
     // This call fetches all the controllers' data.
     // Call this function in your main loop.
-    BP32.update();
-
-    // IMPORTANT: Always process controllers, even if data hasn't changed
-    // This keeps the ZSX11H motor driver alive by continuously refreshing commands
-    // The driver has a built-in safety timeout (~1-2 seconds) that stops motors
-    // if it doesn't receive regular control signals
-    processControllers();
+    bool dataUpdated = BP32.update();
+    if (dataUpdated) {
+        processControllers();
+    }
 
     // The main loop must have some kind of "yield to lower priority task" event.
     // Otherwise, the watchdog will get triggered.
