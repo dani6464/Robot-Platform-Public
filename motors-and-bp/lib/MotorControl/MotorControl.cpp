@@ -50,6 +50,10 @@ int smoothTransition(int current, int target, int rate) {
 void forwardRight(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
 
+    // Apply speed limit (cut to quarter)
+    int limitedSpeed = speed;
+    if (limitedSpeed > 64) limitedSpeed = 64;
+
     bool newDir = HIGH;  // Forward direction
 
     // If changing direction while moving, gradually stop first, then change direction
@@ -62,7 +66,7 @@ void forwardRight(int speed) {
         }
     } else {
         // Same direction or already stopped - smooth transition
-        currentRightSpeed = smoothTransition(currentRightSpeed, speed, DECEL_RATE);
+        currentRightSpeed = smoothTransition(currentRightSpeed, limitedSpeed, DECEL_RATE);
         currentRightDir = newDir;
     }
 
@@ -72,6 +76,10 @@ void forwardRight(int speed) {
 
 void forwardLeft(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
+
+    // Apply speed limit (cut to quarter)
+    int limitedSpeed = speed;
+    if (limitedSpeed > 64) limitedSpeed = 64;
 
     bool newDir = LOW;  // Forward direction
 
@@ -85,7 +93,7 @@ void forwardLeft(int speed) {
         }
     } else {
         // Same direction or already stopped - smooth transition
-        currentLeftSpeed = smoothTransition(currentLeftSpeed, speed, DECEL_RATE);
+        currentLeftSpeed = smoothTransition(currentLeftSpeed, limitedSpeed, DECEL_RATE);
         currentLeftDir = newDir;
     }
 
@@ -95,6 +103,10 @@ void forwardLeft(int speed) {
 
 void reverseRight(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
+
+    // Apply speed limit (cut to quarter)
+    int limitedSpeed = speed;
+    if (limitedSpeed > 64) limitedSpeed = 64;
 
     bool newDir = LOW;  // Reverse direction
 
@@ -108,7 +120,7 @@ void reverseRight(int speed) {
         }
     } else {
         // Same direction or already stopped - smooth transition
-        currentRightSpeed = smoothTransition(currentRightSpeed, speed, DECEL_RATE);
+        currentRightSpeed = smoothTransition(currentRightSpeed, limitedSpeed, DECEL_RATE);
         currentRightDir = newDir;
     }
 
@@ -118,6 +130,10 @@ void reverseRight(int speed) {
 
 void reverseLeft(int speed) {
     initMotorPWM();  // Ensure PWM is initialized
+
+    // Apply speed limit (cut to quarter)
+    int limitedSpeed = speed;
+    if (limitedSpeed > 64) limitedSpeed = 64;
 
     bool newDir = HIGH;  // Reverse direction
 
@@ -131,7 +147,7 @@ void reverseLeft(int speed) {
         }
     } else {
         // Same direction or already stopped - smooth transition
-        currentLeftSpeed = smoothTransition(currentLeftSpeed, speed, DECEL_RATE);
+        currentLeftSpeed = smoothTransition(currentLeftSpeed, limitedSpeed, DECEL_RATE);
         currentLeftDir = newDir;
     }
 

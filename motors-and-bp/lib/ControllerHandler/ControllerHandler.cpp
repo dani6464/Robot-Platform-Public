@@ -126,10 +126,28 @@ void processGamepad(ControllerPtr ctl) {
 
     // Calculate differential speeds
     int turnFactor = map(cleanX, -512, 512, -255, 255);
-    int speedRight = constrain(R2value + turnFactor, 50, 250) * movingFwd;
-    int speedLeft = constrain(R2value - turnFactor, 50, 250) * movingFwd;
-    int speedRightBack = constrain(L2value + turnFactor, 50, 250) * movingBack;
-    int speedLeftBack = constrain(L2value - turnFactor, 50, 250) * movingBack;
+
+    // Speed limits
+    int fwdLimit = 64;      // quarter speed for forward/backward
+    int turnLimit = 127;    // half speed for turning
+
+    // Detect turning in place (no forward/backward, but joystick X is significant)
+    bool turningInPlace = (movingFwd == 0 && movingBack == 0 && abs(cleanX) > 50);
+
+    int speedRight, speedLeft, speedRightBack, speedLeftBack;
+    if (turningInPlace) {
+        // Allow higher speed for turning
+        speedRight = constrain(turnFactor, -turnLimit, turnLimit);
+        speedLeft = constrain(-turnFactor, -turnLimit, turnLimit);
+        speedRightBack = speedRight;
+        speedLeftBack = speedLeft;
+    } else {
+        // Regular forward/backward movement
+        speedRight = constrain(R2value + turnFactor, 0, fwdLimit) * movingFwd;
+        speedLeft = constrain(R2value - turnFactor, 0, fwdLimit) * movingFwd;
+        speedRightBack = constrain(L2value + turnFactor, 0, fwdLimit) * movingBack;
+        speedLeftBack = constrain(L2value - turnFactor, 0, fwdLimit) * movingBack;
+    }
     int shouldForward = R2value > L2value;
 
 #ifdef DEBUG
